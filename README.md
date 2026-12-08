@@ -54,7 +54,7 @@ PIVOTEYE_CONFIG=farm.example.yaml PIVOTEYE_DB=demo.db PIVOTEYE_DATA=demo-data \
 # open http://127.0.0.1:8000/  (?lang=en for English)
 ```
 
-The [virtual field](sim/README.md) runs the real pod agent and hub together on a simulated pivot for days. It found two things to fix before the first season: night travel read as going backwards, and pods without GPS losing their angle at slow pivot settings.
+The [virtual field](sim/README.md) runs the real pod agent and hub together on a simulated pivot for days. It found two things to fix before the first season: night travel read as going backwards, and pods without GPS losing their angle at slow pivot settings. Both are fixed: the end-tower pod now posts its angle every 2 minutes, day and night, and the hub counts passes and places photos from that track.
 
 ## Build it
 

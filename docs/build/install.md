@@ -27,7 +27,9 @@ thing before you buy or climb for the next.
    end-tower unit (powered from its battery through the 12 V output).
 3. **Checks:**
    - the dashboard's health strip shows `smart-3` reporting;
-   - `http://hub.local:8000/api/angle` changes while the pivot moves;
+   - `http://hub.local:8000/api/angle` changes while the pivot moves, and keeps
+     changing after dark (the end-tower unit posts its angle every 2 minutes, day and
+     night; without that the hub miscounts passes and slow-speed photos lose their angle);
    - photos (open a hot-spot thumbnail, or the newest photo in the data
      folder) are sharp and dry on forward passes.
 

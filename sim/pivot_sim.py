@@ -1,5 +1,6 @@
 """Virtual field for PivotEye: the unchanged node agent (run_once, real Outbox, real sender) on a
-few pods riding a simulated pivot, uploading to the unchanged hub app, for several days.
+few pods riding a simulated pivot, uploading to the unchanged hub app, for several days. The
+end-tower pod also posts its 2-minute angle track, day and night, as agent.main does.
 
 Time is virtual: run_once is handed the time, and the cheap pods' HubAngle asks the hub through
 the test client with a virtual clock. The camera, Lepton and SHT45 are stand-ins that write tiny
@@ -36,7 +37,7 @@ from pivoteye.geo import angle_delta, cell_of, sectors_in_ring  # noqa: E402
 from pivoteye.hub import db as hubdb  # noqa: E402
 from pivoteye.hub.app import create_app  # noqa: E402
 from pivoteye.node import hardware  # noqa: E402
-from pivoteye.node.agent import make_sender, run_once  # noqa: E402
+from pivoteye.node.agent import make_sender, make_track_sender, run_once  # noqa: E402
 from pivoteye.node.outbox import Outbox  # noqa: E402
 from pivoteye.node.trigger import is_daylight  # noqa: E402
 
@@ -114,6 +115,7 @@ def run_field(percent, days=3.0, units=SIM_UNITS, start=START, start_angle=0.0):
         boxes = {uid: Outbox(tmp / f"box-{uid}", 10**9) for uid in units}
         states = {uid: {} for uid in units}
         send = make_sender(CFG.hub_url, client)
+        send_track = make_track_sender(CFG.hub_url, "smart-3", client)   # as agent.main does
         saved_get, saved_dt = httpx.get, hardware.datetime
         httpx.get = lambda url, timeout=None, **kw: client.get(url)
         hardware.datetime = VirtualDatetime
@@ -121,20 +123,22 @@ def run_field(percent, days=3.0, units=SIM_UNITS, start=START, start_angle=0.0):
         try:
             end = start + timedelta(days=days)
             while pivot.now < end:
-                if not is_daylight(pivot.now, CFG.center_lat, CFG.center_lon):
-                    # run_once returns at once in the dark and changes nothing; jump to the next
-                    # whole minute so the night costs little, then carry on in 10 s steps
-                    pivot.now += timedelta(minutes=1)
-                    continue
+                dark = not is_daylight(pivot.now, CFG.center_lat, CFG.center_lon)
                 for uid in units:
                     run_once(UNITS[uid], states[uid], devices[uid], boxes[uid], pivot.now, cfg=CFG)
                 if pivot.now >= next_flush:
                     for uid in units:
                         boxes[uid].flush(send)
-                    next_flush += FLUSH
-                pivot.now += STEP
+                    if "smart-3" in units:
+                        send_track(states["smart-3"])
+                    next_flush = pivot.now + FLUSH
+                # In the dark only the end tower's 2-minute track changes anything, so step a
+                # minute at a time to keep the night cheap; by day, the agent's 10 s loop.
+                pivot.now += timedelta(minutes=1) if dark else STEP
             for uid in units:
                 boxes[uid].flush(send)
+            if "smart-3" in units:
+                send_track(states["smart-3"])
         finally:
             httpx.get, hardware.datetime = saved_get, saved_dt
             client.__exit__(None, None, None)

@@ -298,3 +298,33 @@ def test_apply_bench_angle_replaces_angle_device_only_for_moving_units():
     assert "angle" not in trap
     unchanged = apply_bench_angle({"camera": "cam", "angle": "gps"}, 0.0)
     assert unchanged["angle"] == "gps"
+
+
+def test_end_tower_records_its_track_day_and_night(tmp_path):
+    end = UnitConfig("smart-3", "smart", 400.0)
+    cfg = FarmConfig(center_lat=30.4, center_lon=30.2, pivot_length_m=450, cell_m=10, units=[end],
+                     hub_url="http://hub.local:8000", mm_at_100pct=4.0, planting_date=date(2026, 10, 15))
+    box = Outbox(tmp_path / "box", 10**9)
+    state: dict = {}
+    devices = smart_devices([float(i) for i in range(100)])
+    for minute in range(0, 10):                       # ten minutes of night, polled every minute
+        assert run_once(end, state, devices, box, NIGHT + timedelta(minutes=minute), cfg=cfg) is False
+    assert [p["angle"] for p in state["track"]] == [0.0, 2.0, 4.0, 6.0, 8.0]   # every 2 minutes
+    assert pending_metas(box) == []                   # no photos at night
+
+
+def test_track_sender_drops_what_the_hub_accepted():
+    from pivoteye.node.agent import make_track_sender
+
+    class Client:
+        def __init__(self):
+            self.sent = []
+
+        def post(self, url, json):
+            self.sent.append((url, json))
+            return type("R", (), {"status_code": 201})()
+
+    client = Client()
+    state = {"track": [{"ts": "2026-12-01T22:00:00+00:00", "angle": 1.0}]}
+    assert make_track_sender("http://hub", "smart-3", client)(state) is True
+    assert state["track"] == [] and client.sent[0][0] == "http://hub/api/track"

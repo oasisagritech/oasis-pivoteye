@@ -22,6 +22,8 @@ from pivoteye.node.trigger import is_daylight, should_capture
 log = logging.getLogger(__name__)
 
 NO_GPS_INTERVAL = timedelta(minutes=5)
+TRACK_INTERVAL = timedelta(minutes=2)   # end tower: one angle-only position this often, day and night
+TRACK_MAX = 10_000                      # positions kept while the hub is unreachable (about two weeks)
 MIN_COVER_FOR_CWSI = 30.0   # % plant pixels; below this soil dominates the thermal frame
 
 
@@ -88,17 +90,37 @@ def _try(what: str, fn):
         return None
 
 
+def _track(state: dict, angle: float | None, now: datetime) -> None:
+    """Queue an angle-only position every TRACK_INTERVAL (sent by send_track)."""
+    last = state.get("last_track_ts")
+    if angle is None or (last is not None and now - last < TRACK_INTERVAL):
+        return
+    track = state.setdefault("track", [])
+    track.append({"ts": now.astimezone(UTC).isoformat(), "angle": angle})
+    del track[:-TRACK_MAX]
+    state["last_track_ts"] = now
+
+
 def run_once(unit: UnitConfig, state: dict, devices: dict, outbox: Outbox,
              now: datetime, cfg: FarmConfig) -> bool:
-    """One loop iteration. Returns True if a capture was queued."""
+    """One loop iteration. Returns True if a capture was queued.
+
+    The end-tower unit (the one with GPS) also records its angle every TRACK_INTERVAL, day and
+    night: the pivot keeps turning in the dark, and without the track the hub would read a long
+    night turn the short way round."""
+    angle = None
+    is_end_tower = unit.kind != "trap" and unit.unit_id == end_tower_id(cfg)
+    if is_end_tower:
+        angle = devices["angle"].angle()
+        _track(state, angle, now)
     if not is_daylight(now, cfg.center_lat, cfg.center_lon):
         return False
     if unit.kind == "trap":
-        angle = None
         if not _trap_due(state, now, cfg.trap_interval_h):
             return False
     else:
-        angle = devices["angle"].angle()
+        if not is_end_tower:
+            angle = devices["angle"].angle()
         if not _wants_capture(state, angle, unit.radius_m, now):
             return False
 
@@ -166,6 +188,29 @@ def make_sender(hub_url: str, client: httpx.Client | None = None):
     return send
 
 
+def make_track_sender(hub_url: str, unit_id: str, client: httpx.Client | None = None):
+    """send_track(state): post the queued track positions; they are dropped once the hub has them."""
+    client = client or httpx.Client(timeout=httpx.Timeout(30.0, connect=5.0))
+
+    def send_track(state: dict) -> bool:
+        points = list(state.get("track", []))
+        if not points:
+            return True
+        try:
+            r = client.post(f"{hub_url.rstrip('/')}/api/track",
+                            json={"unit_id": unit_id, "points": points})
+        except Exception:
+            log.warning("track upload failed", exc_info=True)
+            return False
+        if r.status_code != 201:
+            log.warning("hub refused the track: %s", r.status_code)
+            return False
+        del state["track"][:len(points)]
+        return True
+
+    return send_track
+
+
 def build_devices(unit: UnitConfig, cfg: FarmConfig) -> dict:
     """Only the end-tower smart unit has GPS; every other moving unit asks the hub.
     Traps are stationary and need no angle."""
@@ -225,6 +270,7 @@ def main(argv: list[str] | None = None) -> None:
         raise SystemExit(1)
     outbox = Outbox(Path(args.outbox), int(args.max_gb * 1e9))
     send = make_sender(cfg.hub_url)
+    send_track = make_track_sender(cfg.hub_url, unit.unit_id)
     state: dict = {}
     last_flush = -60.0
     while True:
@@ -237,6 +283,7 @@ def main(argv: list[str] | None = None) -> None:
             try:
                 outbox.flush(send)
                 outbox.prune()
+                send_track(state)
             except Exception:
                 log.exception("flush failed")
         time.sleep(10)

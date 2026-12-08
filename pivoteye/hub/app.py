@@ -14,7 +14,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from pivoteye.config import FarmConfig, end_tower_id, load_config
 from pivoteye.geo import angle_delta
@@ -71,14 +71,20 @@ def _worker_loop(cfg: FarmConfig, db_path: Path, data_dir: Path, stop: threading
         stop.wait(interval)
 
 
+# End-tower positions: its photos' angles plus the angle-only track it posts every few minutes,
+# day and night (POST /api/track).
+_POSITIONS = ("SELECT ts, angle FROM (SELECT ts, angle FROM photos WHERE unit_id=:u AND angle IS NOT NULL"
+              " UNION ALL SELECT ts, angle FROM track WHERE unit_id=:u)")
+
+
 def _end_tower_angle_at(con: sqlite3.Connection, end_tower: str, ts: datetime) -> float | None:
     """End-tower angle at ts, interpolated (shortest arc) between the nearest end-tower
-    photos before and after ts, both within INTERP_WINDOW; None if either is missing."""
+    positions (photos or track) before and after ts, both within INTERP_WINDOW; None if
+    either is missing."""
     t, lo, hi = db.iso(ts), db.iso(ts - INTERP_WINDOW), db.iso(ts + INTERP_WINDOW)
-    q = ("SELECT ts, angle FROM photos WHERE unit_id=? AND angle IS NOT NULL"
-         " AND ts BETWEEN ? AND ? ORDER BY ts {} LIMIT 1")
-    before = con.execute(q.format("DESC"), (end_tower, lo, t)).fetchone()
-    after = con.execute(q.format("ASC"), (end_tower, t, hi)).fetchone()
+    q = _POSITIONS + " WHERE ts BETWEEN :a AND :b ORDER BY ts {} LIMIT 1"
+    before = con.execute(q.format("DESC"), {"u": end_tower, "a": lo, "b": t}).fetchone()
+    after = con.execute(q.format("ASC"), {"u": end_tower, "a": t, "b": hi}).fetchone()
     if before is None or after is None:
         return None
     t0, t1 = db.parse_ts(before["ts"]), db.parse_ts(after["ts"])
@@ -124,6 +130,16 @@ def _resolve_pass(con: sqlite3.Connection, is_end_tower: bool, angle, ts: dateti
         return con.execute("SELECT MIN(pass_id) FROM passes").fetchone()[0]
     db.save_pass(con, PassState(1, None, 0.0, None, ts), ts)
     return 1
+
+
+class TrackPoint(BaseModel):
+    ts: str
+    angle: float | None = None
+
+
+class Track(BaseModel):
+    unit_id: str
+    points: list[TrackPoint] = Field(max_length=10_000)
 
 
 class SoilReading(BaseModel):
@@ -220,12 +236,43 @@ def create_app(cfg: FarmConfig, db_path: Path, data_dir: Path,
     def angle():
         con = db.connect(db_path)
         try:
-            row = con.execute(
-                "SELECT angle, ts FROM photos WHERE unit_id=? AND angle IS NOT NULL"
-                " ORDER BY ts DESC LIMIT 1", (end_tower,)).fetchone()
+            row = con.execute(_POSITIONS + " ORDER BY ts DESC LIMIT 1", {"u": end_tower}).fetchone()
         finally:
             con.close()
         return {"angle": row["angle"], "ts": row["ts"]} if row else {"angle": None, "ts": None}
+
+    @app.post("/api/track", status_code=201)
+    def track(t: Track):
+        """Angle-only positions from the end-tower unit, sent day and night. They carry the pass
+        count through the night (photos are daylight-only) and bracket photos from units without
+        GPS when the pivot is slow."""
+        if end_tower is None or t.unit_id != end_tower:
+            raise HTTPException(422, "only the end-tower unit posts a track")
+        points = []
+        for p in t.points:
+            a = _float(p.angle)
+            try:
+                ts = db.parse_ts(p.ts)
+            except (ValueError, TypeError, OverflowError):
+                raise HTTPException(422, f"bad ts {p.ts!r}")
+            if a is not None:
+                points.append((ts, a % 360.0))
+        stored = 0
+        with lock:
+            con = db.connect(db_path)
+            try:
+                con.execute("BEGIN IMMEDIATE")
+                for ts, a in sorted(points):
+                    cur = con.execute("INSERT OR IGNORE INTO track(unit_id, ts, angle) VALUES(?,?,?)",
+                                      (end_tower, db.iso(ts), a))
+                    if cur.rowcount:
+                        stored += 1
+                        _resolve_pass(con, True, a, ts)
+                        _backfill_angles(con, end_tower, ts)
+                con.commit()
+            finally:
+                con.close()
+        return {"stored": stored}
 
     @app.post("/api/weather", response_class=PlainTextResponse)
     async def weather(request: Request):

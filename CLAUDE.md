@@ -30,7 +30,9 @@ Owner: Hicham Haddad. Read `README.md` and `docs/design/2026-12-01-pivoteye-simp
   and the end tower, plus ~35 **cheap** pods (Pi Zero 2 W, colour) every ~12 m, plus trap
   cameras. Only the end-tower smart pod has GPS; everything else gets its angle from the hub
   (`/api/angle`, stale after 5 min) and the hub interpolates angles at ingest from end-tower
-  timestamps. Traps (radius 0) use a time rule, never the angle.
+  positions. The end-tower pod also posts an angle-only track every 2 min, day and night
+  (`POST /api/track`), which carries pass counting through the night and brackets slow-speed
+  photos (found by `sim/`). Traps (radius 0) use a time rule, never the angle.
 - All pods are solar + LiFePO4 and are not wired into the pivot's 380 V. Capture is
   daylight-only, every ~8 m of travel. Pods are mounted on an arm ahead of the drop hoses
   (wet leaves read cool).

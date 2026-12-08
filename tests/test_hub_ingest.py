@@ -344,3 +344,51 @@ def test_weather_upload_also_stores_ecowitt_soil_probes(env):
     got = {s["probe_id"]: s["vwc_pct"] for s in rows(db, "SELECT * FROM soil")}
     assert got == {"wh51-1": 21.0, "wh51-3": 17.5}
     assert all(s["ts"].startswith("2026-12-01T10:00:00") for s in rows(db, "SELECT * FROM soil"))
+
+
+def post_track(client, points, unit="smart-3"):
+    return client.post("/api/track", json={"unit_id": unit, "points": [
+        {"ts": ts.isoformat(), "angle": a} for ts, a in points]})
+
+
+def test_track_only_from_the_end_tower(env):
+    client, _, _ = env
+    assert post_track(client, [(T0, 10.0)], unit="smart-1").status_code == 422
+    assert post_track(client, [(T0, 10.0)]).json() == {"stored": 1}
+    assert post_track(client, [(T0, 10.0)]).json() == {"stored": 0}     # a repeat is ignored
+
+
+def test_track_carries_the_pass_through_the_night(env):
+    # evening photo at 0 deg; the pivot turns 260 deg overnight; morning photo at 260 deg.
+    # Without the track the hub reads that as 100 deg backwards.
+    client, db, _ = env
+    upload(client, ts=T0, angle=0.0, capture="eve")
+    night = [(T0 + timedelta(minutes=2 * i), (i * 260 / 400) % 360) for i in range(1, 401)]
+    assert post_track(client, night).json() == {"stored": 400}
+    upload(client, ts=T0 + timedelta(minutes=801), angle=260.5, capture="morn")
+    (p,) = rows(db, "SELECT * FROM passes")
+    assert p["travelled_deg"] == pytest.approx(260.5, abs=0.5)
+    # and the next 100 deg close the turn
+    more = [(T0 + timedelta(minutes=801 + 2 * i), (260.5 + i) % 360) for i in range(1, 101)]
+    post_track(client, more)
+    assert [r["pass_id"] for r in rows(db, "SELECT pass_id FROM passes")] == [1, 2]
+
+
+def test_track_brackets_photos_from_units_without_gps(env):
+    # a slow pivot: end-tower photos 19 minutes apart, but the track is every 2 minutes
+    client, db, _ = env
+    upload(client, ts=T0, angle=10.0, capture="a")
+    upload(client, unit="cheap-01", kind="cheap", angle=None, radius=12.0,
+           ts=T0 + timedelta(minutes=9), capture="z")
+    (row,) = rows(db, "SELECT angle FROM photos WHERE id='z-color'")
+    assert row["angle"] is None                                         # no bracket after it yet
+    post_track(client, [(T0 + timedelta(minutes=m), 10.0 + m / 10) for m in (2, 4, 6, 8, 10)])
+    (row,) = rows(db, "SELECT angle FROM photos WHERE id='z-color'")
+    assert row["angle"] == pytest.approx(10.9)
+
+
+def test_angle_endpoint_includes_the_track(env):
+    client, _, _ = env
+    upload(client, ts=T0, angle=10.0, capture="a")
+    post_track(client, [(T0 + timedelta(minutes=2), 11.0)])
+    assert client.get("/api/angle").json()["angle"] == 11.0
