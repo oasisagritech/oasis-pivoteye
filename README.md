@@ -84,4 +84,6 @@ crop coefficients and disease model are calibrated in the first season.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+- Software: MIT, see [LICENSE](LICENSE).
+- Hardware design (the build guides in [docs/build/](docs/build/)): CERN Open Hardware Licence Version 2, Permissive (CERN-OHL-P-2.0), see [LICENSE-HARDWARE.txt](LICENSE-HARDWARE.txt).
+- Documentation (this README and the other written guides, protocols and data sheets): Creative Commons Attribution 4.0 (CC BY 4.0), see [LICENSE-DOCS.txt](LICENSE-DOCS.txt).
