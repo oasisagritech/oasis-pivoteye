@@ -3,8 +3,10 @@
 **Oasis Agritech** · live page and field lab: <https://oasisagritech.org/products/pivoteye/>
 
 PivotEye turns a centre-pivot irrigator into a field scanner. Small solar camera pods ride
-along the pivot and photograph the whole potato field every rotation, in colour,
-near-infrared and thermal. A Raspberry Pi in the farm office turns the photos into a map.
+along the pivot and, in daylight, photograph every ring of the potato field in colour,
+near-infrared and thermal (thermal on three instrumented rings). The pivot keeps turning at
+night, so one turn maps the part of the field passed in daylight and the whole field fills in
+over several turns (see `sim/README.md`). A Raspberry Pi in the farm office turns the photos into a map.
 An Arabic/English dashboard on the farmer's phone shows:
 
 - **water stress** from canopy temperature (Crop Water Stress Index) and **plant vigour**

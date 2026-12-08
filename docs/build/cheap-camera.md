@@ -1,7 +1,7 @@
 # Cheap camera unit — parts and build
 
 About 35 of these ride along the pivot, one every ~12 m, so every ring of the
-field is photographed each rotation. They take colour photos only; the hub
+field is photographed as the pivot passes in daylight. They take colour photos only; the hub
 looks for disease and pest damage in them. The same build, mounted on a post
 over a sticky card, is a **trap camera**.
 
