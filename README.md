@@ -18,9 +18,11 @@ An Arabic/English dashboard on the farmer's phone shows:
   potato crop coefficient × growth stage, checked against soil probes;
 - **late blight risk** from the weather (Hutton criteria).
 
-Everything runs on the farm. There is no cloud and no internet is needed. Drones are not
-allowed for this in Egypt and satellites are too coarse. The pivot already passes over every
-square metre on a schedule.
+Everything runs on the farm. There is no cloud and no internet is needed. Flying a drone in Egypt
+needs prior government authorization (Law No. 216 of 2017) and satellites are too coarse. The
+pivot already passes over the field on a schedule. Water stress and vigour are measured on the
+three smart-pod rings only. PivotEye is a scouting and irrigation decision-support prototype,
+not a proven disease detector or irrigation prescription engine.
 
 ## Layout
 

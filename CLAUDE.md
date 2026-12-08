@@ -10,7 +10,7 @@ Owner: Hicham Haddad. Read `README.md` and `docs/design/2026-12-01-pivoteye-simp
 - **Cheap, simple, one working machine for his own field first.** It is not a product to sell.
   A heavier "product for growers" design was shelved because it was too expensive and complex;
   don't drift back to it.
-- Drones are illegal for this in Egypt and satellites too coarse. The pivot is the platform.
+- Drones need prior government authorization in Egypt (Law No. 216 of 2017) and satellites are too coarse. The pivot is the platform.
 - No cloud processing. Everything works offline on the farm. Arabic first, English second.
 - He is not a programmer: explain in plain words, lead with what it means for the field.
 - Ask before anything public or outward: deploying the website, pushing to GitHub, buying.
