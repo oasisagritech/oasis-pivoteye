@@ -1,0 +1,156 @@
+{
+  "note": "Virtual pivot; unchanged agent and hub. Pods are stand-ins.",
+  "runs": [
+    {
+      "percent": 100,
+      "days": 3,
+      "true_turns": 3.6,
+      "passes": 1,
+      "travelled_deg": [
+        318.1
+      ],
+      "pass_spans_h": [
+        57.7
+      ],
+      "units": {
+        "cheap-01": {
+          "photos": 18,
+          "with_angle": 1.0,
+          "worst_error_m": 0.06
+        },
+        "cheap-33": {
+          "photos": 232,
+          "with_angle": 1.0,
+          "worst_error_m": 2.07
+        },
+        "smart-1": {
+          "photos": 118,
+          "with_angle": 1.0,
+          "worst_error_m": 0.52
+        },
+        "smart-3": {
+          "photos": 457,
+          "with_angle": 1.0,
+          "worst_error_m": 0.0
+        }
+      },
+      "outer_ring_cover_per_pass": [
+        0.738
+      ]
+    },
+    {
+      "percent": 50,
+      "days": 3,
+      "true_turns": 1.8,
+      "passes": 2,
+      "travelled_deg": [
+        302.4,
+        86.2
+      ],
+      "pass_spans_h": [
+        33.6,
+        9.6
+      ],
+      "units": {
+        "cheap-01": {
+          "photos": 240,
+          "with_angle": 0.992,
+          "worst_error_m": 0.03
+        },
+        "cheap-33": {
+          "photos": 346,
+          "with_angle": 0.994,
+          "worst_error_m": 1.04
+        },
+        "smart-1": {
+          "photos": 289,
+          "with_angle": 0.993,
+          "worst_error_m": 0.26
+        },
+        "smart-3": {
+          "photos": 229,
+          "with_angle": 1.0,
+          "worst_error_m": 0.0
+        }
+      },
+      "outer_ring_cover_per_pass": [
+        0.492,
+        0.246
+      ]
+    },
+    {
+      "percent": 30,
+      "days": 3,
+      "true_turns": 1.08,
+      "passes": 1,
+      "travelled_deg": [
+        311.3
+      ],
+      "pass_spans_h": [
+        57.6
+      ],
+      "units": {
+        "cheap-01": {
+          "photos": 280,
+          "with_angle": 0.514,
+          "worst_error_m": 0.02
+        },
+        "cheap-33": {
+          "photos": 343,
+          "with_angle": 0.603,
+          "worst_error_m": 0.62
+        },
+        "smart-1": {
+          "photos": 310,
+          "with_angle": 0.561,
+          "worst_error_m": 0.16
+        },
+        "smart-3": {
+          "photos": 138,
+          "with_angle": 1.0,
+          "worst_error_m": 0.0
+        }
+      },
+      "outer_ring_cover_per_pass": [
+        0.44
+      ]
+    },
+    {
+      "percent": 20,
+      "days": 3,
+      "true_turns": 0.72,
+      "passes": 1,
+      "travelled_deg": [
+        207.4
+      ],
+      "pass_spans_h": [
+        57.6
+      ],
+      "units": {
+        "cheap-01": {
+          "photos": 279,
+          "with_angle": 0.022,
+          "worst_error_m": 0.0
+        },
+        "cheap-33": {
+          "photos": 324,
+          "with_angle": 0.157,
+          "worst_error_m": 0.41
+        },
+        "smart-1": {
+          "photos": 300,
+          "with_angle": 0.09,
+          "worst_error_m": 0.1
+        },
+        "smart-3": {
+          "photos": 93,
+          "with_angle": 1.0,
+          "worst_error_m": 0.0
+        }
+      },
+      "outer_ring_cover_per_pass": [
+        0.194
+      ]
+    }
+  ]
+}

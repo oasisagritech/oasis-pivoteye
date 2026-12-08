@@ -38,6 +38,7 @@ docs/INSTALL.md    installing the hub and the pods
 docs/build/        parts lists, wiring, bench test, on-pivot install, season-1 labelling
 docs/design/       the design and its decisions
 tests/             220 tests, no hardware needed
+sim/               virtual field: real pod agent and hub on a simulated pivot (findings in sim/README.md)
 ```
 
 ## Try it without hardware
@@ -52,6 +53,8 @@ PIVOTEYE_CONFIG=farm.example.yaml PIVOTEYE_DB=demo.db PIVOTEYE_DATA=demo-data \
   .venv/bin/uvicorn pivoteye.hub.app:app --port 8000
 # open http://127.0.0.1:8000/  (?lang=en for English)
 ```
+
+The [virtual field](sim/README.md) runs the real pod agent and hub together on a simulated pivot for days. It found two things to fix before the first season: night travel read as going backwards, and pods without GPS losing their angle at slow pivot settings.
 
 ## Build it
 
