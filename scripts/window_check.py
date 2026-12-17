@@ -9,7 +9,7 @@ black painted can) on its side. Glossy or bare metal surfaces will not work.
 2. Put the framed film in front of the lens, without moving the target. Press Enter.
    Hold it by the cardboard, never the film: hand heat warms thin film in seconds.
 3. Remove the film again and press Enter (checks that the target has not cooled much).
-The script prints the transmission. Put it in farm.yaml:  thermal_window_transmission: 0.xx
+The script prints the transmission. Put it in farm.yaml:  thermal_window_transmission: 0.xxx
 Repeat with a fresh piece; if two results differ by more than 0.03, repeat until they agree,
 then use their average.
 

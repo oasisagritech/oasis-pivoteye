@@ -81,7 +81,7 @@ shield (not in direct sun, not inside the hot box).
    It reads the mug without film, through the film, then without film again,
    and prints the film's transmission. Repeat with a second piece; the two
    should agree within 0.03. Put their average in `/etc/pivoteye/farm.yaml` as
-   `thermal_window_transmission: 0.xx`. **If it is below 0.6**, use thinner
+   `thermal_window_transmission: 0.xxx`. **If it is below 0.6**, use thinner
    film. Without this line the unit assumes no film, and canopy temperatures
    (and water stress) read too close to air temperature.
 4. Point the cameras at potted plants and run the unit with a **simulated
