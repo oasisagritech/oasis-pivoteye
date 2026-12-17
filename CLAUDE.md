@@ -55,7 +55,8 @@ The software is done (Tasks 1–11 plus a final review and fixes). The hardware 
 `docs/build/` (bench → 3-day sun test → end tower → 6 cameras → the rest), then season-1
 labelling (`scripts/export_for_labeling.py`, `docs/build/labeling-and-training.md`).
 Before ordering: Egyptian import approval for the Lepton and the Wi-Fi gear.
-Starter kit ≈ $1,730–2,420; full 450 m pivot ≈ $6,450–9,080.
+Prices: see the site's `kit/BOM.csv` (updated 2026-12-17). The Lepton sits behind an HDPE film
+window; its transmission is measured on the bench and corrects the thermal frame (`thermal_window.py`).
 
 ## Related places
 

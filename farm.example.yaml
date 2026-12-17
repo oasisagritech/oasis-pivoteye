@@ -9,6 +9,7 @@ hub_url: http://hub.local:8000
 mm_at_100pct: 4.0               # mm applied by one full pass at 100% speed
 rotation_hours_at_100pct: 20    # hours for one full pass at 100% speed
 trap_interval_h: 6              # trap cameras: one photo every N daylight hours
+thermal_window_transmission: 1.0  # HDPE film over the Lepton: set from scripts/window_check.py
 planting_date: 2026-10-15
 disease:
   model_is_field_trained: false   # flip only when late blight precision >= 0.8

@@ -2,17 +2,24 @@
 // ahead of the pivot's drop hoses. One file, two sizes:
 //   part = "smart"  -> Pi 5 + colour + NoIR + Lepton (3 windows)
 //   part = "cheap"  -> Pi Zero 2 W + one wide camera (1 window)
-// and the pieces that go with them: "lid", "hood", "clamp".
+// and the pieces that go with them: "lid", "hood", "clamp", "film_ring".
 // Print in ASA or PETG, white or light grey (heat). 4 perimeters, 30 % infill.
-// Seal the lid with a 3 mm foam gasket; glue the windows (acrylic, hydrophobic-coated).
+// Seal the lid with a 3 mm foam gasket; glue the camera windows (acrylic, hydrophobic-coated).
+// Thermal window: unpigmented HDPE film, 0.025-0.05 mm, clamped under "film_ring" with
+// 4x M3x8 self-tapping screws and a thin bead of neutral-cure silicone. Glass and acrylic
+// block thermal IR. Measure the film's transmission (scripts/window_check.py) and set
+// thermal_window_transmission in farm.yaml. Replace the film each season or when scratched.
 
-part = "smart";          // smart | cheap | lid | hood | clamp
+part = "smart";          // smart | cheap | lid | hood | clamp | film_ring
 variant = "smart";       // which body the lid and hood are for: smart | cheap
 wall = 3;
 arm_d = 34;              // outside diameter of the mounting arm (tube), mm
 window_d = 26;           // camera window opening
-lepton_d = 18;           // thermal window opening (Lepton needs a germanium or
-                         // HDPE window, or an open hole with a drip lip; glass blocks thermal IR)
+lepton_d = 18;           // thermal opening, covered by HDPE film under the film ring
+ring_od = 32;            // film ring outside diameter
+ring_t = 2.5;            // film ring thickness
+ring_screw_r = 12.5;     // radius of the 4 M3 screws around the thermal opening
+thermal_lip_id = ring_od + 2;   // the thermal drip lip is wider so the ring fits inside it
 $fn = 64;
 
 function inner(v) = v == "smart" ? [150, 110, 70] : [90, 70, 45];   // inside x, y, z
@@ -33,6 +40,10 @@ module body(v) {
       translate([o[0] * 0.25, o[1] / 2, -1]) cylinder(d = window_d, h = wall + 2);   // colour
       translate([o[0] * 0.50, o[1] / 2, -1]) cylinder(d = window_d, h = wall + 2);   // NoIR + 720 nm filter
       translate([o[0] * 0.75, o[1] / 2, -1]) cylinder(d = lepton_d, h = wall + 2);   // thermal
+      // M3 self-tapping pilot holes for the film ring (blind, from outside)
+      for (a = [45 : 90 : 315])
+        translate([o[0] * 0.75 + ring_screw_r * cos(a), o[1] / 2 + ring_screw_r * sin(a), -1])
+          cylinder(d = 2.5, h = wall - 0.6 + 1);
     } else {
       translate([o[0] / 2, o[1] / 2, -1]) cylinder(d = window_d, h = wall + 2);
     }
@@ -42,10 +53,15 @@ module body(v) {
     translate([o[0] + 1, o[1] / 2, o[2] * 0.6]) rotate([0, -90, 0]) cylinder(d = 12.5, h = wall + 2);
   }
   // drip lips around each window so spray runs off instead of across the glass
-  for (p = (v == "smart") ? [0.25, 0.5, 0.75] : [0.5])
+  for (p = (v == "smart") ? [0.25, 0.5] : [0.5])
     translate([o[0] * p, o[1] / 2, -6]) difference() {
       cylinder(d = window_d + 2 * wall + 2, h = 6);
       translate([0, 0, -1]) cylinder(d = window_d + 2, h = 8);
+    }
+  if (v == "smart")   // thermal lip, wide enough for the film ring and a screwdriver
+    translate([o[0] * 0.75, o[1] / 2, -6]) difference() {
+      cylinder(d = thermal_lip_id + 2 * wall, h = 6);
+      translate([0, 0, -1]) cylinder(d = thermal_lip_id, h = 8);
     }
   // lid screw bosses (M4 heat-set inserts)
   for (x = [wall + 5, o[0] - wall - 5], y = [wall + 5, o[1] - wall - 5])
@@ -75,6 +91,19 @@ module hood(v) {
   for (x = [12, o[0] - 12], y = [12, o[1] - 12]) translate([x, y, -18]) cylinder(d = 8, h = 18);
 }
 
+// Ring that clamps the HDPE film over the thermal opening (outside the floor, inside its lip).
+module film_ring() {
+  difference() {
+    cylinder(d = ring_od, h = ring_t);
+    translate([0, 0, -1]) cylinder(d = lepton_d, h = ring_t + 2);
+    for (a = [45 : 90 : 315])
+      translate([ring_screw_r * cos(a), ring_screw_r * sin(a), -1]) {
+        cylinder(d = 3.4, h = ring_t + 2);
+        translate([0, 0, ring_t - 0.6]) cylinder(d1 = 3.4, d2 = 6.2, h = 1.7);   // countersink
+      }
+  }
+}
+
 // Two-piece clamp for a round arm; bolt halves together with 2× M6.
 module clamp() {
   difference() {
@@ -88,3 +117,4 @@ if (part == "smart" || part == "cheap") body(part);
 else if (part == "lid") lid(variant);
 else if (part == "hood") hood(variant);
 else if (part == "clamp") clamp();
+else if (part == "film_ring") film_ring();

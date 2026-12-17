@@ -33,6 +33,7 @@ class FarmConfig:
     disease_model_is_field_trained: bool = False
     trap_interval_h: float = 6.0
     rotation_hours_at_100pct: float = 20.0
+    thermal_window_transmission: float = 1.0   # 1.0 = no film in front of the Lepton
 
 
 def end_tower_id(cfg: FarmConfig) -> str | None:
@@ -52,6 +53,10 @@ def load_config(path: str) -> FarmConfig:
     mm_at_100pct = float(raw["mm_at_100pct"])
     if not mm_at_100pct > 0:
         raise ValueError(f"mm_at_100pct must be > 0, got {mm_at_100pct}")
+    tau = float(raw.get("thermal_window_transmission", 1.0))
+    if not 0.3 <= tau <= 1.0:
+        raise ValueError("thermal_window_transmission must be between 0.3 and 1.0 "
+                         f"(measure it with scripts/window_check.py), got {tau}")
     planting = raw["planting_date"]
     if not isinstance(planting, date):
         planting = date.fromisoformat(str(planting))
@@ -70,4 +75,5 @@ def load_config(path: str) -> FarmConfig:
             (raw.get("disease") or {}).get("model_is_field_trained", False)),
         trap_interval_h=float(raw.get("trap_interval_h", 6.0)),
         rotation_hours_at_100pct=float(raw.get("rotation_hours_at_100pct", 20.0)),
+        thermal_window_transmission=tau,
     )

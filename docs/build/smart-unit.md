@@ -19,7 +19,7 @@ sensor. **Only the end-tower unit gets a GPS.**
 | 720 nm IR-pass filter (Ø ~12–25 mm) | glued/held in front of the NoIR lens | 10 |
 | 2 × Pi 5 camera cables (22→15 pin, 200–300 mm) | Pi 5 uses the small 22-pin connector | 6 |
 | FLIR Lepton 3.5 + breakout board v2 | radiometric, 160×120, <9 Hz (export-friendly) | 230 |
-| Thermal-camera window: germanium Ø10–12.5 mm, AR-coated 8–12 µm (Edmund Optics #47-685 $855 or #83-353 $965, checked 2026-12-17) | seals the Lepton's hole in the box; glass and clear plastic block thermal infrared. Germanium prices rose sharply in 2026; a 0.1 mm HDPE film is far cheaper but its transmission loss must be measured first | 855 |
+| Thermal-camera window: unpigmented (natural) HDPE film, 0.025–0.05 mm, a few 5 × 5 cm pieces; 3D-printed `film_ring`; 4 × M3×8 self-tapping screws; neutral-cure silicone | covers the Lepton's hole in the box. Glass and acrylic block thermal infrared; the film lets most of it through but not all, so measure it (step 3 below) and the software corrects for it. Coloured or printed bags won't do. Price not yet checked | 10 |
 | SHT45 temperature/humidity breakout | I²C, mount in shade with airflow | 15 |
 | GPS module with UART (u-blox NEO-6M/M8N class) — **end tower only** | antenna facing the sky | 15 |
 | Solar panel **50 W** 12 V | see power budget below | 45 |
@@ -30,7 +30,7 @@ sensor. **Only the end-tower unit gets a GPS.**
 | Aluminium arm/bracket + U-bolts | holds the box ~1.5–2 m ahead of the drop hoses | 25 |
 | 3 inline ATC blade fuse holders + 5 A, 10 A and 15 A fuses | panel, battery and load sides of the charge controller | 10 |
 | 14 AWG red/black wire 5 m, MC4 leads, ferrules, heat-shrink | | 20 |
-| **Total** | | **≈ 1,615** (≈ 1,600 without GPS) |
+| **Total** | | **≈ 770** (≈ 755 without GPS) |
 
 **Power budget (why 50 W, not the 30 W in the design):** the unit runs day and
 night (capture is daylight-only, but it keeps uploading). Pi 5 + cameras
@@ -58,7 +58,9 @@ if it doesn't).
 
 Mount the colour and NoIR cameras side by side, both looking straight down,
 lenses as close together as possible. Mount the Lepton next to them, also
-pointing down. Put the SHT45 outside the box in a small shaded, ventilated
+pointing down, behind the HDPE film: lay a piece of film over the thermal hole
+from outside, a thin bead of silicone under its edge, and screw the film ring down
+over it (`hardware/openscad/`). Keep the film flat and unwrinkled. Put the SHT45 outside the box in a small shaded, ventilated
 shield (not in direct sun, not inside the hot box).
 
 ## Bench test (Task 12)
@@ -70,7 +72,18 @@ shield (not in direct sun, not inside the hot box).
    ```
    Expect: a saved `selftest.jpg`, a 120×160 thermal frame with sensible °C
    (room/plant temperatures, not 0 or −273), and an air reading.
-3. Point the cameras at potted plants and run the unit with a **simulated
+3. **Measure the thermal window** (10 minutes, needs a mug of hot water with
+   matte black tape on its side, and a spare piece of the same film):
+   ```sh
+   .venv/bin/python scripts/window_check.py
+   ```
+   It reads the mug without film, through the film, then without film again,
+   and prints the film's transmission. Repeat with a second piece; the two
+   should agree within 0.03. Put the value in `/etc/pivoteye/farm.yaml` as
+   `thermal_window_transmission: 0.xx`. **If it is below 0.6**, use thinner
+   film. Without this line the unit assumes no film, and canopy temperatures
+   (and water stress) read too close to air temperature.
+4. Point the cameras at potted plants and run the unit with a **simulated
    turning pivot** (the hub must be running, see `docs/build/hub.md`):
    ```sh
    .venv/bin/python -m pivoteye.node.agent --config /etc/pivoteye/farm.yaml \
@@ -78,7 +91,7 @@ shield (not in direct sun, not inside the hot box).
    ```
    Within ~2 minutes the hub dashboard's health strip shows the unit
    reporting, and its ring appears on the water-stress and vigour layers.
-4. **Heat test — 3 full days outside in the sun**, unit in its box on the
+5. **Heat test — 3 full days outside in the sun**, unit in its box on the
    battery and panel:
    ```sh
    scripts/heat_log.sh /var/lib/pivoteye/heat.csv &

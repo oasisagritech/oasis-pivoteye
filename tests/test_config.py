@@ -66,3 +66,14 @@ def test_new_defaults_and_end_tower(tmp_path):
     assert cfg.trap_interval_h == 3.0 and cfg.rotation_hours_at_100pct == 18.0
     from pivoteye.hub import app as app_mod
     assert app_mod.end_tower_id is end_tower_id
+
+
+def test_thermal_window_transmission(tmp_path):
+    import pytest
+    cfg = load_config(_write(tmp_path, BASE + "mm_at_100pct: 4\n"))
+    assert cfg.thermal_window_transmission == 1.0
+    cfg = load_config(_write(tmp_path, BASE + "mm_at_100pct: 4\nthermal_window_transmission: 0.8\n"))
+    assert cfg.thermal_window_transmission == 0.8
+    for bad in ("0.2", "1.1"):
+        with pytest.raises(ValueError, match="thermal_window_transmission"):
+            load_config(_write(tmp_path, BASE + f"mm_at_100pct: 4\nthermal_window_transmission: {bad}\n"))

@@ -3,6 +3,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pytest
 
 from pivoteye.config import FarmConfig, UnitConfig
 from pivoteye.node.agent import run_once
@@ -328,3 +329,33 @@ def test_track_sender_drops_what_the_hub_accepted():
     state = {"track": [{"ts": "2026-12-01T22:00:00+00:00", "angle": 1.0}]}
     assert make_track_sender("http://hub", "smart-3", client)(state) is True
     assert state["track"] == [] and client.sent[0][0] == "http://hub/api/track"
+
+
+def test_film_window_correction_uses_air_temperature(tmp_path):
+    from dataclasses import replace
+    from pivoteye.thermal_window import correct
+    box = Outbox(tmp_path / "box", 10**9)
+    cfg = replace(CFG, thermal_window_transmission=0.8)
+    assert run_once(SMART, {}, smart_devices([10.0]), box, DAY, cfg=cfg)
+    m = pending_metas(box)[0]
+    expected = float(correct(np.array([30.0]), 0.8, 28.0)[0])
+    assert m["canopy_c"] == pytest.approx(expected, abs=1e-3) and m["canopy_c"] > 30.0
+    assert m["thermal_window_transmission"] == 0.8
+    saved = np.load(next(box.pending.glob("*thermal*.npy")))
+    assert float(saved.mean()) == pytest.approx(expected, abs=1e-3)
+
+
+def test_film_window_without_air_reading_gives_no_canopy_temperature(tmp_path):
+    from dataclasses import replace
+
+    class NoAir:
+        def read(self):
+            raise OSError("sensor gone")
+
+    box = Outbox(tmp_path / "box", 10**9)
+    devices = {**smart_devices([10.0]), "air": NoAir()}
+    cfg = replace(CFG, thermal_window_transmission=0.8)
+    assert run_once(SMART, {}, devices, box, DAY, cfg=cfg)
+    m = pending_metas(box)[0]
+    assert m["canopy_c"] is None and m["cwsi"] is None
+    assert "thermal" in {x["image"] for x in pending_metas(box)}

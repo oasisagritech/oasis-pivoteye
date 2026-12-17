@@ -14,6 +14,7 @@ import cv2
 import httpx
 import numpy as np
 
+from pivoteye.thermal_window import correct as correct_window
 from pivoteye.config import FarmConfig, UnitConfig, end_tower_id, load_config
 from pivoteye.node.indices import cwsi as compute_cwsi, ndvi, plant_mask
 from pivoteye.node.outbox import Outbox
@@ -134,7 +135,8 @@ def run_once(unit: UnitConfig, state: dict, devices: dict, outbox: Outbox,
         files = {"color": tmp / f"{capture_id}-color.jpg"}
         devices["camera"].capture(files["color"])
         if unit.kind == "smart":
-            meta.update(_smart_capture(capture_id, tmp, files, devices))
+            meta.update(_smart_capture(capture_id, tmp, files, devices,
+                                        cfg.thermal_window_transmission))
         for image, path in files.items():  # color first: it is queued before nir/thermal
             outbox.add(path, {**meta, "image": image})
 
@@ -144,13 +146,23 @@ def run_once(unit: UnitConfig, state: dict, devices: dict, outbox: Outbox,
     return True
 
 
-def _smart_capture(capture_id: str, tmp: Path, files: dict, devices: dict) -> dict:
-    """NIR + thermal + air for a smart unit; a failing device only drops its own image."""
+def _smart_capture(capture_id: str, tmp: Path, files: dict, devices: dict,
+                   window_tau: float = 1.0) -> dict:
+    """NIR + thermal + air for a smart unit; a failing device only drops its own image.
+
+    With a film window (window_tau < 1) the thermal frame is corrected using the air
+    temperature as the film's temperature. Without an air reading the corrected value is
+    unknown, so canopy temperature is left empty rather than reported wrong."""
     nir_path = tmp / f"{capture_id}-nir.jpg"
     if _try("NIR capture", lambda: devices["nir_camera"].capture(nir_path) or True):
         files["nir"] = nir_path
     thermal = _try("thermal read",
                    lambda: np.asarray(devices["thermal"].read_c(), dtype=np.float32))
+    air = _try("air sensor read", devices["air"].read)
+    air_c, rh = air if air is not None else (None, None)
+    corrected = thermal is not None and (window_tau == 1.0 or air_c is not None)
+    if thermal is not None and window_tau < 1.0 and air_c is not None:
+        thermal = correct_window(thermal, window_tau, air_c)
     if thermal is not None:
         files["thermal"] = tmp / f"{capture_id}-thermal.npy"
         np.save(files["thermal"], thermal)
@@ -161,14 +173,15 @@ def _smart_capture(capture_id: str, tmp: Path, files: dict, devices: dict) -> di
         if res is not None:
             ndvi_mean, cover = res
     # canopy is the cooler part of the frame; hot soil would pull a plain mean up
-    canopy_c = float(np.percentile(thermal, 25)) if thermal is not None else None
-    air = _try("air sensor read", devices["air"].read)
-    air_c, rh = air if air is not None else (None, None)
+    canopy_c = float(np.nanpercentile(thermal, 25)) if corrected else None
+    if canopy_c is not None and not np.isfinite(canopy_c):
+        canopy_c = None
     cwsi = None
-    if canopy_c is not None and air_c is not None and cover is not None             and cover >= MIN_COVER_FOR_CWSI:
+    if canopy_c is not None and air_c is not None and cover is not None \
+            and cover >= MIN_COVER_FOR_CWSI:
         cwsi = compute_cwsi(canopy_c, air_c, rh)
     return dict(ndvi_mean=ndvi_mean, canopy_cover_pct=cover, canopy_c=canopy_c,
-                air_c=air_c, rh=rh, cwsi=cwsi)
+                air_c=air_c, rh=rh, cwsi=cwsi, thermal_window_transmission=window_tau)
 
 
 def make_sender(hub_url: str, client: httpx.Client | None = None):
