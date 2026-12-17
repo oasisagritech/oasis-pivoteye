@@ -7,7 +7,7 @@ office, on mains power with a small UPS.
 
 | Part | Notes | ≈ USD |
 |---|---|---|
-| Raspberry Pi 5, 8 GB | | 80 |
+| Raspberry Pi 5, 8 GB | list price since April 2026 | 175 |
 | Raspberry Pi RTC battery (SC1163, rechargeable ML-2020) | the hub is the farm's time source: with the battery it keeps time through power cuts; `install_hub.sh` turns on its charger | 7 |
 | Official 27 W USB-C power supply | | 12 |
 | NVMe HAT + **1 TB** NVMe SSD | photos: plan ~15–20 GB per full rotation; the dashboard warns below 10 % free | 85 |
@@ -16,7 +16,7 @@ office, on mains power with a small UPS.
 | Outdoor Wi-Fi access points × 4 (one at the pivot centre, one per smart unit) | 2.4 GHz, PoE or 12 V; **check NTRA approval** | 4 × 70 |
 | Ecowitt weather station + gateway (e.g. GW1100/GW2000 + WS90 or WS69) | uploads to the hub with "Customized" upload | 180 |
 | Ecowitt WH51 soil-moisture probes × 2 | report through the same gateway — no extra wiring | 2 × 25 |
-| **Total** | | **≈ 735** |
+| **Total** | | **≈ 830** |
 
 The **AI HAT+ (Hailo)** in the design is **not needed yet**: the current
 software runs the disease model on the Pi's CPU (ONNX). Add it later only if
