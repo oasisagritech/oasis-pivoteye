@@ -34,6 +34,7 @@ class FarmConfig:
     trap_interval_h: float = 6.0
     rotation_hours_at_100pct: float = 20.0
     thermal_window_transmission: float = 1.0   # 1.0 = no film in front of the Lepton
+    thermal_offset_c: float = 0.0              # field bias from the sun test, added after correction
 
 
 def end_tower_id(cfg: FarmConfig) -> str | None:
@@ -57,6 +58,9 @@ def load_config(path: str) -> FarmConfig:
     if not 0.3 <= tau <= 1.0:
         raise ValueError("thermal_window_transmission must be between 0.3 and 1.0 "
                          f"(measure it with scripts/window_check.py), got {tau}")
+    offset = float(raw.get("thermal_offset_c", 0.0))
+    if not -5.0 <= offset <= 5.0:
+        raise ValueError(f"thermal_offset_c must be between -5 and 5 degC, got {offset}")
     planting = raw["planting_date"]
     if not isinstance(planting, date):
         planting = date.fromisoformat(str(planting))
@@ -76,4 +80,5 @@ def load_config(path: str) -> FarmConfig:
         trap_interval_h=float(raw.get("trap_interval_h", 6.0)),
         rotation_hours_at_100pct=float(raw.get("rotation_hours_at_100pct", 20.0)),
         thermal_window_transmission=tau,
+        thermal_offset_c=offset,
     )

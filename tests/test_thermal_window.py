@@ -59,6 +59,22 @@ def test_window_check_offline(capsys):
     film = float(np.interp(seen, band_radiance(grid), grid))
     mod.main(["--open", str(target), "--film", f"{film:.3f}", "--air", str(win)])
     out = capsys.readouterr().out
-    assert "Film transmission: 0.80" in out and "thermal_window_transmission: 0.80" in out
+    assert "Film transmission: 0.800" in out and "thermal_window_transmission: 0.800" in out
     with pytest.raises(SystemExit):
         mod.main(["--open", "30", "--film", "29", "--air", "25"])
+
+
+def test_transmission_rejects_non_finite_readings():
+    for args in ((float("nan"), 50.0, 24.0), (60.0, float("nan"), 24.0), (60.0, 50.0, float("nan"))):
+        with pytest.raises(ValueError, match="finite"):
+            transmission(*args)
+
+
+def test_suggest_offset():
+    import importlib.util, pathlib
+    spec = importlib.util.spec_from_file_location(
+        "window_check", pathlib.Path(__file__).parents[1] / "scripts" / "window_check.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    corrected, offset = mod.suggest_offset(30.0, 1.0, 25.0, 28.8)
+    assert corrected == pytest.approx(30.0) and offset == pytest.approx(-1.2)

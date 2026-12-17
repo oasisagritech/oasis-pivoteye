@@ -4,9 +4,12 @@
 //   part = "cheap"  -> Pi Zero 2 W + one wide camera (1 window)
 // and the pieces that go with them: "lid", "hood", "clamp", "film_ring".
 // Print in ASA or PETG, white or light grey (heat). 4 perimeters, 30 % infill.
+// The body prints floor-down; the drip lips stand 6 mm proud of the floor, so it needs
+// supports under the floor (tree supports, blocked inside the pilot holes).
 // Seal the lid with a 3 mm foam gasket; glue the camera windows (acrylic, hydrophobic-coated).
 // Thermal window: unpigmented HDPE film, 0.025-0.05 mm, clamped under "film_ring" with
-// 4x M3x8 self-tapping screws and a thin bead of neutral-cure silicone. Glass and acrylic
+// 4x M3x8 pan-head self-tapping screws (for plastics) and a thin bead of neutral-cure
+// silicone. The screws go into a 5 mm pad inside the floor, leaving 2 mm of solid floor. Glass and acrylic
 // block thermal IR. Measure the film's transmission (scripts/window_check.py) and set
 // thermal_window_transmission in farm.yaml. Replace the film each season or when scratched.
 
@@ -16,9 +19,13 @@ wall = 3;
 arm_d = 34;              // outside diameter of the mounting arm (tube), mm
 window_d = 26;           // camera window opening
 lepton_d = 18;           // thermal opening, covered by HDPE film under the film ring
-ring_od = 32;            // film ring outside diameter
-ring_t = 2.5;            // film ring thickness
-ring_screw_r = 12.5;     // radius of the 4 M3 screws around the thermal opening
+ring_od = 34;            // film ring outside diameter
+ring_t = 3;              // film ring thickness
+ring_screw_r = 13;       // radius of the 4 M3 screws around the thermal opening
+pad_h = 5;               // screw pad inside the floor around the thermal opening
+pad_od = 2 * (ring_screw_r + 3.5);
+pilot_depth = wall + pad_h - 2;   // blind: 2 mm of solid floor stays behind each screw
+thermal_x = 0.77;        // thermal opening position along the box (0.75 crowded the NoIR lip)
 thermal_lip_id = ring_od + 2;   // the thermal drip lip is wider so the ring fits inside it
 $fn = 64;
 
@@ -33,17 +40,24 @@ module body(v) {
   i = inner(v);
   o = [i[0] + 2 * wall, i[1] + 2 * wall, i[2] + wall];
   difference() {
-    rounded_box(o);
-    translate([wall, wall, wall]) rounded_box([i[0], i[1], i[2] + 1], 4);
+    union() {
+      difference() {
+        rounded_box(o);
+        translate([wall, wall, wall]) rounded_box([i[0], i[1], i[2] + 1], 4);
+      }
+      // screw pad for the film ring; the Lepton breakout can sit on it
+      if (v == "smart")
+        translate([o[0] * thermal_x, o[1] / 2, wall - 0.01]) cylinder(d = pad_od, h = pad_h);
+    }
     // windows in the floor (the pod looks down)
     if (v == "smart") {
       translate([o[0] * 0.25, o[1] / 2, -1]) cylinder(d = window_d, h = wall + 2);   // colour
       translate([o[0] * 0.50, o[1] / 2, -1]) cylinder(d = window_d, h = wall + 2);   // NoIR + 720 nm filter
-      translate([o[0] * 0.75, o[1] / 2, -1]) cylinder(d = lepton_d, h = wall + 2);   // thermal
-      // M3 self-tapping pilot holes for the film ring (blind, from outside)
+      translate([o[0] * thermal_x, o[1] / 2, -1]) cylinder(d = lepton_d, h = wall + pad_h + 2);   // thermal
+      // M3 self-tapping pilot holes for the film ring (blind, from outside, into the pad)
       for (a = [45 : 90 : 315])
-        translate([o[0] * 0.75 + ring_screw_r * cos(a), o[1] / 2 + ring_screw_r * sin(a), -1])
-          cylinder(d = 2.5, h = wall - 0.6 + 1);
+        translate([o[0] * thermal_x + ring_screw_r * cos(a), o[1] / 2 + ring_screw_r * sin(a), -1])
+          cylinder(d = 2.5, h = pilot_depth + 1);
     } else {
       translate([o[0] / 2, o[1] / 2, -1]) cylinder(d = window_d, h = wall + 2);
     }
@@ -59,7 +73,7 @@ module body(v) {
       translate([0, 0, -1]) cylinder(d = window_d + 2, h = 8);
     }
   if (v == "smart")   // thermal lip, wide enough for the film ring and a screwdriver
-    translate([o[0] * 0.75, o[1] / 2, -6]) difference() {
+    translate([o[0] * thermal_x, o[1] / 2, -6]) difference() {
       cylinder(d = thermal_lip_id + 2 * wall, h = 6);
       translate([0, 0, -1]) cylinder(d = thermal_lip_id, h = 8);
     }
@@ -96,11 +110,9 @@ module film_ring() {
   difference() {
     cylinder(d = ring_od, h = ring_t);
     translate([0, 0, -1]) cylinder(d = lepton_d, h = ring_t + 2);
+    // clearance holes for M3 pan-head screws (heads sit inside the drip lip)
     for (a = [45 : 90 : 315])
-      translate([ring_screw_r * cos(a), ring_screw_r * sin(a), -1]) {
-        cylinder(d = 3.4, h = ring_t + 2);
-        translate([0, 0, ring_t - 0.6]) cylinder(d1 = 3.4, d2 = 6.2, h = 1.7);   // countersink
-      }
+      translate([ring_screw_r * cos(a), ring_screw_r * sin(a), -1]) cylinder(d = 3.4, h = ring_t + 2);
   }
 }
 

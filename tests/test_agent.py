@@ -359,3 +359,26 @@ def test_film_window_without_air_reading_gives_no_canopy_temperature(tmp_path):
     m = pending_metas(box)[0]
     assert m["canopy_c"] is None and m["cwsi"] is None
     assert "thermal" in {x["image"] for x in pending_metas(box)}
+
+
+def test_thermal_meta_says_whether_the_frame_was_corrected(tmp_path):
+    from dataclasses import replace
+
+    class NoAir:
+        def read(self):
+            raise OSError("sensor gone")
+
+    for devices, tau, expected in ((smart_devices([10.0]), 0.8, True),
+                                   ({**smart_devices([10.0]), "air": NoAir()}, 0.8, False),
+                                   ({**smart_devices([10.0]), "air": NoAir()}, 1.0, True)):
+        box = Outbox(tmp_path / f"box{tau}{expected}", 10**9)
+        assert run_once(SMART, {}, devices, box, DAY, cfg=replace(CFG, thermal_window_transmission=tau))
+        assert pending_metas(box)[0]["thermal_corrected"] is expected
+
+
+def test_thermal_offset_is_applied_after_the_film_correction(tmp_path):
+    from dataclasses import replace
+    box = Outbox(tmp_path / "box", 10**9)
+    cfg = replace(CFG, thermal_offset_c=-1.5)
+    assert run_once(SMART, {}, smart_devices([10.0]), box, DAY, cfg=cfg)
+    assert pending_metas(box)[0]["canopy_c"] == pytest.approx(28.5)

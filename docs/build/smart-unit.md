@@ -19,7 +19,7 @@ sensor. **Only the end-tower unit gets a GPS.**
 | 720 nm IR-pass filter (Ø ~12–25 mm) | glued/held in front of the NoIR lens | 10 |
 | 2 × Pi 5 camera cables (22→15 pin, 200–300 mm) | Pi 5 uses the small 22-pin connector | 6 |
 | FLIR Lepton 3.5 + breakout board v2 | radiometric, 160×120, <9 Hz (export-friendly) | 230 |
-| Thermal-camera window: unpigmented (natural) HDPE film, 0.025–0.05 mm, a few 5 × 5 cm pieces; 3D-printed `film_ring`; 4 × M3×8 self-tapping screws; neutral-cure silicone | covers the Lepton's hole in the box. Glass and acrylic block thermal infrared; the film lets most of it through but not all, so measure it (step 3 below) and the software corrects for it. Coloured or printed bags won't do. Price not yet checked | 10 |
+| Thermal-camera window: unpigmented (natural) HDPE film, 0.025–0.05 mm, a few 5 × 5 cm pieces; 3D-printed `film_ring`; 4 × M3×8 pan-head self-tapping screws for plastic; neutral-cure silicone | covers the Lepton's hole in the box. Glass and acrylic block thermal infrared; the film lets most of it through but not all, so measure it (step 3 below) and the software corrects for it. Coloured or printed bags won't do. Price not yet checked | 10 |
 | SHT45 temperature/humidity breakout | I²C, mount in shade with airflow | 15 |
 | GPS module with UART (u-blox NEO-6M/M8N class) — **end tower only** | antenna facing the sky | 15 |
 | Solar panel **50 W** 12 V | see power budget below | 45 |
@@ -73,13 +73,14 @@ shield (not in direct sun, not inside the hot box).
    Expect: a saved `selftest.jpg`, a 120×160 thermal frame with sensible °C
    (room/plant temperatures, not 0 or −273), and an air reading.
 3. **Measure the thermal window** (10 minutes, needs a mug of hot water with
-   matte black tape on its side, and a spare piece of the same film):
+   matte black tape on its side, and a spare piece of the same film taped flat
+   over a 4 cm hole in a piece of cardboard; hold the cardboard, never the film):
    ```sh
    .venv/bin/python scripts/window_check.py
    ```
    It reads the mug without film, through the film, then without film again,
    and prints the film's transmission. Repeat with a second piece; the two
-   should agree within 0.03. Put the value in `/etc/pivoteye/farm.yaml` as
+   should agree within 0.03. Put their average in `/etc/pivoteye/farm.yaml` as
    `thermal_window_transmission: 0.xx`. **If it is below 0.6**, use thinner
    film. Without this line the unit assumes no film, and canopy temperatures
    (and water stress) read too close to air temperature.
@@ -101,3 +102,13 @@ shield (not in direct sun, not inside the hot box).
    shows the battery never below ~30 %. **If it fails:** add shade, a
    reflective cover, a small fan with a dust filter, or move the box out of
    direct sun — then repeat.
+
+   **Thermal bias check (two middays during the heat test):** a sunlit pod and
+   its film run warmer than the outside air the correction assumes, which can
+   read the crop 2–3 °C too warm. Tape a contact thermometer probe to a bottle
+   of water wrapped in matte black tape, stand it in the pod's view, and run
+   ```sh
+   .venv/bin/python scripts/window_check.py --offset --config /etc/pivoteye/farm.yaml --reference 31.4
+   ```
+   with the thermometer's reading. If the two days' suggested offsets agree
+   within 0.5 °C, put their average in `farm.yaml` as `thermal_offset_c`.

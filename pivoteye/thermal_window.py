@@ -10,6 +10,11 @@ pulled towards the film's. Model, in 8-14 um band radiance L:
 (`scripts/window_check.py`); it is not assumed. The model ignores reflection off the film and
 the film's own emissivity being slightly less than 1 - tau; both are folded into the measured
 tau, which is why tau must be measured with the film actually used.
+
+On the bench (film, room and camera at one temperature) that folding is exact. In the field
+the film and the inside of a sunlit pod can be warmer than the outside air used here as the
+film temperature, which biases canopy readings warm by up to a few degC. The 3-day sun test
+measures that bias against a reference target and `thermal_offset_c` in farm.yaml removes it.
 """
 from __future__ import annotations
 
@@ -53,6 +58,8 @@ def transmission(open_c: float, film_c: float, window_c: float) -> float:
 
     open_c: target as seen with no film; film_c: the same target through the film;
     window_c: film temperature (room/air temperature on the bench)."""
+    if not all(np.isfinite(v) for v in (open_c, film_c, window_c)):
+        raise ValueError("readings must be finite numbers")
     if open_c - window_c < 10.0:
         raise ValueError("the target must be at least 10 degC warmer than the film "
                          f"(got {open_c:.1f} vs {window_c:.1f})")

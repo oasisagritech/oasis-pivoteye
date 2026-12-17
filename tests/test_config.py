@@ -77,3 +77,12 @@ def test_thermal_window_transmission(tmp_path):
     for bad in ("0.2", "1.1"):
         with pytest.raises(ValueError, match="thermal_window_transmission"):
             load_config(_write(tmp_path, BASE + f"mm_at_100pct: 4\nthermal_window_transmission: {bad}\n"))
+
+
+def test_thermal_offset(tmp_path):
+    import pytest
+    assert load_config(_write(tmp_path, BASE + "mm_at_100pct: 4\n")).thermal_offset_c == 0.0
+    cfg = load_config(_write(tmp_path, BASE + "mm_at_100pct: 4\nthermal_offset_c: -1.2\n"))
+    assert cfg.thermal_offset_c == -1.2
+    with pytest.raises(ValueError, match="thermal_offset_c"):
+        load_config(_write(tmp_path, BASE + "mm_at_100pct: 4\nthermal_offset_c: 9\n"))

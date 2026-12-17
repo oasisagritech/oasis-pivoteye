@@ -136,7 +136,8 @@ def run_once(unit: UnitConfig, state: dict, devices: dict, outbox: Outbox,
         devices["camera"].capture(files["color"])
         if unit.kind == "smart":
             meta.update(_smart_capture(capture_id, tmp, files, devices,
-                                        cfg.thermal_window_transmission))
+                                        cfg.thermal_window_transmission,
+                                        cfg.thermal_offset_c))
         for image, path in files.items():  # color first: it is queued before nir/thermal
             outbox.add(path, {**meta, "image": image})
 
@@ -147,12 +148,14 @@ def run_once(unit: UnitConfig, state: dict, devices: dict, outbox: Outbox,
 
 
 def _smart_capture(capture_id: str, tmp: Path, files: dict, devices: dict,
-                   window_tau: float = 1.0) -> dict:
+                   window_tau: float = 1.0, offset_c: float = 0.0) -> dict:
     """NIR + thermal + air for a smart unit; a failing device only drops its own image.
 
     With a film window (window_tau < 1) the thermal frame is corrected using the air
     temperature as the film's temperature. Without an air reading the corrected value is
-    unknown, so canopy temperature is left empty rather than reported wrong."""
+    unknown, so canopy temperature is left empty rather than reported wrong, and the saved
+    frame is the raw one (meta thermal_corrected = False). The field offset from the sun test
+    is added after the film correction."""
     nir_path = tmp / f"{capture_id}-nir.jpg"
     if _try("NIR capture", lambda: devices["nir_camera"].capture(nir_path) or True):
         files["nir"] = nir_path
@@ -163,6 +166,8 @@ def _smart_capture(capture_id: str, tmp: Path, files: dict, devices: dict,
     corrected = thermal is not None and (window_tau == 1.0 or air_c is not None)
     if thermal is not None and window_tau < 1.0 and air_c is not None:
         thermal = correct_window(thermal, window_tau, air_c)
+    if thermal is not None and corrected and offset_c:
+        thermal = thermal + np.float32(offset_c)
     if thermal is not None:
         files["thermal"] = tmp / f"{capture_id}-thermal.npy"
         np.save(files["thermal"], thermal)
@@ -181,7 +186,8 @@ def _smart_capture(capture_id: str, tmp: Path, files: dict, devices: dict,
             and cover >= MIN_COVER_FOR_CWSI:
         cwsi = compute_cwsi(canopy_c, air_c, rh)
     return dict(ndvi_mean=ndvi_mean, canopy_cover_pct=cover, canopy_c=canopy_c,
-                air_c=air_c, rh=rh, cwsi=cwsi, thermal_window_transmission=window_tau)
+                air_c=air_c, rh=rh, cwsi=cwsi, thermal_window_transmission=window_tau,
+                thermal_corrected=bool(corrected), thermal_offset_c=offset_c)
 
 
 def make_sender(hub_url: str, client: httpx.Client | None = None):
