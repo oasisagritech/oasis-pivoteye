@@ -17,7 +17,10 @@ over a sticky card, is a **trap camera**.
 | Small PWM charge controller with LiFePO4 profile | | 8 |
 | 12 V → 5 V 2–3 A buck converter (micro-USB out) | | 4 |
 | IP65 box (white), sun hood, clear window, cable glands, bracket, U-bolts | | 20 |
-| **Total** | | **≈ 110** |
+| Inline ATC fuse holder + 3 A fuse, 18 AWG red/black wire 2 m, heat-shrink | between battery and controller | 6 |
+| **Total** | | **≈ 115** |
+
+No clock battery is needed: a Zero 2 W has no real-time clock, and each unit takes its time from the hub over Wi-Fi (chrony, `docs/INSTALL.md` step 3). The hub and the smart units carry RTC batteries.
 
 **Power budget (why it costs more than the $65 in the design):** a Zero 2 W
 with camera averages ~1 W, day and night → ~24 Wh/day. A 10 W panel gives

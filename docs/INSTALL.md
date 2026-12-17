@@ -57,6 +57,8 @@ sudo systemctl restart chrony
 chronyc tracking                      # check "Leap status: Normal"
 ```
 
+Fit the Raspberry Pi RTC battery (SC1163) to the hub and to every smart unit (Pi 5 BAT socket); the
+install scripts turn on its charger, and the clock then survives power cuts with no internet.
 The hub serves the LAN with `local stratum 8` even without internet; edit the
 `allow` lines to match the farm subnet. A GPS refclock on the hub is optional
 (commented in the file).

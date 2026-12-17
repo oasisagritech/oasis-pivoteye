@@ -4,8 +4,7 @@ Three smart units ride on the pivot (e.g. at 100 m, 250 m and the end tower).
 Each has a colour camera, a near-infrared camera, a thermal camera and an air
 sensor. **Only the end-tower unit gets a GPS.**
 
-> Prices are rough guides (USD, small quantities). Check local Egyptian
-> suppliers and **confirm import rules for the thermal camera and Wi-Fi/radio
+> Prices are rough guides (USD, small quantities, US suppliers). **Confirm import rules for the thermal camera and Wi-Fi/radio
 > parts (NTRA type approval, customs/security clearance) before ordering.**
 
 ## Shopping list (one unit)
@@ -13,12 +12,14 @@ sensor. **Only the end-tower unit gets a GPS.**
 | Part | Notes | ≈ USD |
 |---|---|---|
 | Raspberry Pi 5, 4 GB | 8 GB not needed on the pivot | 60 |
+| Raspberry Pi RTC battery (SC1163, rechargeable ML-2020) | plugs into the Pi 5's BAT socket; keeps the clock through power cuts; `install_node.sh` turns on its charger | 7 |
 | NVMe base/HAT + 128 GB NVMe SSD | no microSD in the field — they fail in heat | 35 |
 | Pi Camera Module 3 **Wide** | colour, CSI port 0 | 35 |
 | Pi Camera Module 3 **Wide NoIR** | near-infrared, CSI port 1 | 35 |
 | 720 nm IR-pass filter (Ø ~12–25 mm) | glued/held in front of the NoIR lens | 10 |
 | 2 × Pi 5 camera cables (22→15 pin, 200–300 mm) | Pi 5 uses the small 22-pin connector | 6 |
 | FLIR Lepton 3.5 + breakout board v2 | radiometric, 160×120, <9 Hz (export-friendly) | 230 |
+| Thermal-camera window: germanium Ø12.7 mm × 1 mm, AR-coated 8–12 µm (Thorlabs / Edmund Optics) | seals the Lepton's hole in the box; glass and clear plastic block thermal infrared | 115 |
 | SHT45 temperature/humidity breakout | I²C, mount in shade with airflow | 15 |
 | GPS module with UART (u-blox NEO-6M/M8N class) — **end tower only** | antenna facing the sky | 15 |
 | Solar panel **50 W** 12 V | see power budget below | 45 |
@@ -27,8 +28,9 @@ sensor. **Only the end-tower unit gets a GPS.**
 | 12 V → 5 V 5 A buck converter (USB-C PD or 5 V screw output) | Pi 5 wants 5 V 5 A | 12 |
 | IP65 enclosure (white), sun hood, cable glands, vent membrane | camera windows with hydrophobic coating | 40 |
 | Aluminium arm/bracket + U-bolts | holds the box ~1.5–2 m ahead of the drop hoses | 25 |
-| Fuses, wire, connectors, heat-shrink | | 15 |
-| **Total** | | **≈ 690** (≈ 675 without GPS) |
+| 3 inline ATC blade fuse holders + 5 A, 10 A and 15 A fuses | panel, battery and load sides of the charge controller | 10 |
+| 14 AWG red/black wire 5 m, MC4 leads, ferrules, heat-shrink | | 20 |
+| **Total** | | **≈ 825** (≈ 810 without GPS) |
 
 **Power budget (why 50 W, not the 30 W in the design):** the unit runs day and
 night (capture is daylight-only, but it keeps uploading). Pi 5 + cameras

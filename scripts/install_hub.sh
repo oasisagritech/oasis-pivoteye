@@ -6,6 +6,11 @@ set -eu
 src=$(cd "$(dirname "$0")/.." && pwd)
 
 apt-get install -y python3-venv chrony
+# Pi 5: charge the official rechargeable RTC battery (SC1163) so the clock survives power cuts.
+# Never enable this with a non-rechargeable cell.
+if grep -q "Raspberry Pi 5" /proc/device-tree/model 2>/dev/null; then
+  grep -q "^dtparam=rtc_bbat_vchg" /boot/firmware/config.txt || echo "dtparam=rtc_bbat_vchg=3000000" >> /boot/firmware/config.txt
+fi
 mkdir -p /opt/pivoteye/models /etc/pivoteye /var/lib/pivoteye
 [ "$src" = /opt/pivoteye ] || cp -r "$src"/. /opt/pivoteye/
 cd /opt/pivoteye
