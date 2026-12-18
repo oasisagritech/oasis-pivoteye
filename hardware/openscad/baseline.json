@@ -1,0 +1,62 @@
+{
+  "smart": {
+    "volume": 183403.9,
+    "bed_area": 950.4,
+    "overhang": 15868.6,
+    "size": [
+      156.0,
+      116.0,
+      79.0
+    ]
+  },
+  "cheap": {
+    "volume": 74677.7,
+    "bed_area": 291.7,
+    "overhang": 6511.4,
+    "size": [
+      96.0,
+      76.0,
+      54.0
+    ]
+  },
+  "lid": {
+    "volume": 59764.2,
+    "bed_area": 18001.4,
+    "overhang": 0.0,
+    "size": [
+      156.0,
+      116.0,
+      11.0
+    ]
+  },
+  "hood": {
+    "volume": 74712.8,
+    "bed_area": 200.7,
+    "overhang": 29424.0,
+    "size": [
+      196.0,
+      156.0,
+      20.4
+    ]
+  },
+  "clamp": {
+    "volume": 21850.0,
+    "bed_area": 1431.7,
+    "overhang": 0.0,
+    "size": [
+      50.0,
+      30.0,
+      25.0
+    ]
+  },
+  "film_ring": {
+    "volume": 1848.4,
+    "bed_area": 616.1,
+    "overhang": 0.0,
+    "size": [
+      34.0,
+      34.0,
+      3.0
+    ]
+  }
+}
