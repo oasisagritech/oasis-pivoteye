@@ -24,7 +24,7 @@
      "solid": [[78, 58, 1.5], [46.8, 58, 7], [109.2, 58, 7], [46.8, 45, 10], [109.2, 71, 10]],
      "min_saving": 0, "why": "3 mm sealing plate under a gasket: nothing to remove without losing the seal."},
     {"name": "hood", "define": {"part": "hood", "variant": "smart"}, "stl": "stl/hood.stl", "print_axis": "z",
-     "open": [[58.8, 78, 1.2], [137.2, 78, 1.2], [53.3, 63.5, 1.2], [143, 92.5, 1.2]],
+     "open": [[66.8, 78, 1.2], [129.2, 78, 1.2], [61.3, 63.5, 1.2], [135, 92.5, 1.2]],
      "solid": [[98, 78, 1.2], [5, 5, 1.2], [12, 12, -9], [184, 144, -17], [12, 144, -1]],
      "min_saving": 0, "why": "2.4 mm sun roof: holes would let the sun through, and 2.4 mm is the minimum wall."},
     {"name": "clamp", "define": {"part": "clamp"}, "stl": "stl/clamp.stl", "print_axis": "z",

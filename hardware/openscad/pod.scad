@@ -139,7 +139,7 @@ module hood(v) {
   difference() {
     soft_box([o[0], o[1], 2.4], 8, t = 0.8);
     // slots for the lid lugs: same 14 x 32 opening, corners rounded to match the lugs (1 mm clearance all round)
-    for (x = [o[0] * 0.3, o[0] * 0.7]) translate([x, o[1] / 2, -1]) linear_extrude(height = 5) rr2d(14, 32, 4);
+    for (x = [20 + (i[0] + 2 * wall) * 0.3, 20 + (i[0] + 2 * wall) * 0.7]) translate([x, o[1] / 2, -1]) linear_extrude(height = 5) rr2d(14, 32, 4);   // over the lid lugs
   }
   // legs: 8 mm feet, flared into the roof
   for (x = [12, o[0] - 12], y = [12, o[1] - 12]) translate([x, y, -18]) {
