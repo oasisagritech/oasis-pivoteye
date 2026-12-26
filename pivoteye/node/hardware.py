@@ -88,6 +88,15 @@ class Lepton:
 class SHT45:
     ADDR = 0x44
 
+    @staticmethod
+    def _crc(data: list[int]) -> int:
+        crc = 0xFF  # CRC-8 from the sensor datasheet, polynomial 0x31
+        for byte in data:
+            crc ^= byte
+            for _ in range(8):
+                crc = (crc << 1 ^ 0x31 if crc & 0x80 else crc << 1) & 0xFF
+        return crc
+
     def __init__(self, bus: int = 1):
         self._bus = bus
 
@@ -99,6 +108,8 @@ class SHT45:
             rd = i2c_msg.read(self.ADDR, 6)
             b.i2c_rdwr(rd)
         d = list(rd)
+        if self._crc(d[:2]) != d[2] or self._crc(d[3:5]) != d[5]:
+            raise OSError("SHT45 checksum failed")
         t = d[0] << 8 | d[1]
         h = d[3] << 8 | d[4]
         return -45 + 175 * t / 65535, min(100.0, max(0.0, -6 + 125 * h / 65535))

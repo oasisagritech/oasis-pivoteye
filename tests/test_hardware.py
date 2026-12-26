@@ -48,7 +48,17 @@ def test_gps_without_a_fix_or_without_data_gives_no_angle(gps):
     assert time.monotonic() - start < 4
 
 
-def test_sht45_reading_through_smbus2(monkeypatch):
+def crc8(data: bytes) -> int:
+    crc = 0xFF
+    for byte in data:
+        crc ^= byte
+        for _ in range(8):
+            crc = (crc << 1 ^ 0x31 if crc & 0x80 else crc << 1) & 0xFF
+    return crc
+
+
+@pytest.mark.parametrize("damaged", [False, True])
+def test_sht45_reading_through_smbus2(monkeypatch, damaged):
     if sys.platform != "linux":
         pytest.skip("I2C needs Linux")
     smbus2 = pytest.importorskip("smbus2")
@@ -62,7 +72,10 @@ def test_sht45_reading_through_smbus2(monkeypatch):
             assert msg.addr == 0x44
             if msg.flags & 1:
                 t, h = round((38.5 + 45) / 175 * 65535), round((22.0 + 6) / 125 * 65535)
-                for k, byte in enumerate([t >> 8, t & 255, 0, h >> 8, h & 255, 0]):
+                t, h = t.to_bytes(2, "big"), h.to_bytes(2, "big")
+                reply = bytearray(t + bytes([crc8(t)]) + h + bytes([crc8(h)]))
+                reply[0] ^= 0x10 if damaged else 0  # one wrong bit on the cable
+                for k, byte in enumerate(reply):
                     msg.buf[k] = bytes([byte])
             else:
                 sent.append(ord(msg.buf[0]))
@@ -70,6 +83,10 @@ def test_sht45_reading_through_smbus2(monkeypatch):
 
     monkeypatch.setattr(smbus2.smbus2, "ioctl", ioctl)
     monkeypatch.setattr(smbus2.smbus2.os, "open", lambda *a: os.dup(1))
+    if damaged:
+        with pytest.raises(OSError):
+            hardware.SHT45().read()
+        return
     air_c, humidity = hardware.SHT45().read()
     assert sent == [0xFD]
     assert air_c == pytest.approx(38.5, abs=0.01) and humidity == pytest.approx(22.0, abs=0.01)
