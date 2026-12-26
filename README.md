@@ -83,6 +83,12 @@ crop coefficients and disease model are calibrated in the first season.
 - Disease detection is weak until it is trained on the farm's own photos.
 - Water advice is a guide. Without a flow meter it doesn't know what the pivot applied.
 
+## Cite
+
+Haddad H. (2026). PivotEye v0.1.0 [Software]. Oasis Agritech. https://doi.org/10.5281/zenodo.24847305
+
+This DOI always resolves to the latest archived version.
+
 ## License
 
 - Software: MIT, see [LICENSE](LICENSE).
