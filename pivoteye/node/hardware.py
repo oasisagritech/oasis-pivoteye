@@ -119,6 +119,7 @@ class GpsAngle:
         return -d if hemi in ("S", "W") else d
 
     def angle(self) -> float | None:
+        self._ser.reset_input_buffer()  # sentences queued since the last call are old positions
         deadline = time.monotonic() + 2
         while time.monotonic() < deadline:
             line = self._ser.readline().decode("ascii", "ignore").strip()

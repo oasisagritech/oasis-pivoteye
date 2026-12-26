@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "pyserial", "smbus2"]
 ai = ["onnxruntime"]
 node-hw = ["picamera2", "spidev", "smbus2", "pyserial"]
 

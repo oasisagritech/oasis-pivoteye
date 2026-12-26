@@ -40,7 +40,7 @@ docs/INSTALL.md    installing the hub and the pods
 docs/build/        parts lists, wiring, bench test, on-pivot install, season-1 labelling
 docs/build/field-test.md  the smallest kit: one smart pod and one close-up camera on one pivot
 docs/design/       the design and its decisions
-tests/             268 tests, no hardware needed
+tests/             272 tests, no hardware needed
 sim/               virtual field: real pod agent and hub on a simulated pivot (findings in sim/README.md)
 ```
 
@@ -48,7 +48,7 @@ sim/               virtual field: real pod agent and hub on a simulated pivot (f
 
 ```sh
 python -m venv .venv && .venv/bin/pip install -e ".[dev]"     # Windows: .venv\Scripts\...
-.venv/bin/python -m pytest -q                                  # 268 tests
+.venv/bin/python -m pytest -q                                  # 272 tests
 
 # dashboard with a simulated field (blight patch + clogged sprinkler)
 .venv/bin/python scripts/fake_season.py --config farm.example.yaml --db demo.db --data demo-data
