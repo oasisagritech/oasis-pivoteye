@@ -10,7 +10,7 @@ over a sticky card, is a **trap camera**.
 | Part | Notes | ≈ USD |
 |---|---|---|
 | Raspberry Pi Zero 2 W | | 15 |
-| 5 MP wide-angle camera (OV5647, ~120–160°) + Zero camera cable | ~4–5 mm per pixel from 5–6 m; enough for blight lesions | 12 |
+| 5 MP wide-angle camera (OV5647, ~120–160°) + Zero camera cable | about 7 mm per pixel from 5.5 m (calculated, 120° lens): shows patches, not single leaf spots. For leaf diseases see `field-test.md` | 12 |
 | 32 GB **high-endurance** microSD | dashcam-grade; ordinary cards die in heat | 10 |
 | Solar panel **10 W** 12 V | | 15 |
 | LiFePO4 battery 12 V 6–7 Ah | | 25 |

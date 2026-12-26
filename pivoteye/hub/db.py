@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS soil(ts TEXT NOT NULL, probe_id TEXT NOT NULL, vwc_pc
 CREATE TABLE IF NOT EXISTS trap_counts(ts TEXT, unit_id TEXT, count INTEGER);
 CREATE TABLE IF NOT EXISTS track(
   unit_id TEXT NOT NULL, ts TEXT NOT NULL, angle REAL NOT NULL, PRIMARY KEY(unit_id, ts));
+CREATE TABLE IF NOT EXISTS scout(
+  id INTEGER PRIMARY KEY, ts TEXT NOT NULL, source TEXT NOT NULL, metric TEXT, pass_id INTEGER,
+  ring INTEGER NOT NULL, sector INTEGER NOT NULL, scanned INTEGER NOT NULL, found TEXT NOT NULL,
+  confirmed_by TEXT NOT NULL, note TEXT, photo TEXT);
 """
 
 

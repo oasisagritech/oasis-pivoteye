@@ -11,6 +11,7 @@ import cv2
 from pivoteye.config import FarmConfig
 from pivoteye.hub.disease import (DISEASE_LABELS, FLOWER_LABEL, PEST_PREFIX, Detector,
                                   save_crop)
+from pivoteye.hub.diseases import is_suspected
 from pivoteye.hub import db as hubdb
 from pivoteye.hub.grid import aggregate_pass
 from pivoteye.hub.traps import count_insects
@@ -120,7 +121,6 @@ def _process_rows(con, detector, cfg, data_dir, rows, metas, by_capture, touched
             done += 1
             continue
 
-        suspected = not cfg.disease_model_is_field_trained
         disease = pest = 0.0
         flowers = 0
         dets = []
@@ -137,7 +137,8 @@ def _process_rows(con, detector, cfg, data_dir, rows, metas, by_capture, touched
             crop = data_dir / "crops" / r["id"] / f"{len(dets)}_{d.label}.jpg"
             ok = save_crop(img, d, crop)
             dets.append({"label": d.label, "score": float(d.score),
-                         "box": [int(v) for v in d.box], "suspected": suspected,
+                         "box": [int(v) for v in d.box], "suspected": is_suspected(
+                             d.label, cfg.disease_model_is_field_trained, cfg.disease_trusted_labels),
                          "crop": crop.relative_to(data_dir).as_posix() if ok else None})
         cap = meta.get("capture_id")
         ids = by_capture.get(str(cap), [r["id"]]) if cap else [r["id"]]

@@ -1,0 +1,20 @@
+# PivotEye field test: the smallest kit. One smart pod and one close-up camera on the last tower.
+# Change every line marked <-- to your own field before the first run.
+center_lat: 30.4                # <-- stand at the pivot centre with a phone
+center_lon: 30.2                # <--
+elevation_m: 30                 # <--
+pivot_length_m: 450             # <-- centre to the end of the pivot
+tower_radii_m: [55, 110, 165, 220, 275, 330, 385, 440]   # <-- measure each tower
+cell_m: 10
+hub_url: http://hub.local:8000
+mm_at_100pct: 4.0               # <-- from the pivot panel or manual
+rotation_hours_at_100pct: 20    # <--
+trap_interval_h: 6
+thermal_window_transmission: 1.0  # <-- from scripts/window_check.py
+thermal_offset_c: 0.0             # <-- from the sun test
+planting_date: 2027-01-15       # <--
+disease:
+  model_is_field_trained: false
+units:                          # both on the last tower, so both see the same strip
+  - {unit_id: smart-1, kind: smart, radius_m: 440}   # <-- colour + near-infrared + thermal + GPS
+  - {unit_id: close-1, kind: cheap, radius_m: 442}   # <-- close-up lens, for leaf diseases

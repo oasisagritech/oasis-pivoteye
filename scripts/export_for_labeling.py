@@ -17,12 +17,16 @@ import json
 import random
 import shutil
 import sqlite3
+import sys
 from datetime import date, datetime, UTC
 from pathlib import Path
 
 import cv2
 
-DEFAULT_LABELS = ["late_blight", "early_blight", "virus", "wilt", "flower", "healthy"]
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pivoteye.hub.diseases import SIGNS  # noqa: E402
+
+DEFAULT_LABELS = [*SIGNS, "flower", "healthy"]
 
 
 def _candidates(con: sqlite3.Connection, since: datetime | None) -> list[sqlite3.Row]:

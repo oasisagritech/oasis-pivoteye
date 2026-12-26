@@ -8,7 +8,9 @@ from typing import Protocol
 import cv2
 import numpy as np
 
-DISEASE_LABELS = frozenset({"late_blight", "early_blight", "virus", "wilt"})
+from pivoteye.hub.diseases import SIGNS
+
+DISEASE_LABELS = frozenset(SIGNS)
 PEST_PREFIX = "pest_"
 FLOWER_LABEL = "flower"
 

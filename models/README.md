@@ -4,8 +4,8 @@ The hub's AI detector (`pivoteye/hub/disease.py`, `OnnxDetector`) loads a YOLOv8
 ONNX model and runs it on CPU over 640 px tiles of each new color photo. Install the
 runtime with `pip install -e ".[ai]"` (onnxruntime).
 
-Expected class labels: `late_blight`, `early_blight`, `virus`, `wilt`, `pest_*`
-(for example `pest_aphid`), `flower`, `healthy`. Other labels are ignored.
+Expected class labels: `late_blight`, `early_blight`, `gray_mold`, `white_mold`, `powdery_mildew`, `blackleg`, `virus`, `wilt`,
+`pest_*` (for example `pest_aphid`), `flower`, `healthy`. Other labels are ignored.
 
 ## Starter model (before season 1 data)
 
@@ -33,3 +33,10 @@ photos, so expect weak accuracy on field images. Every result is labelled
          model_is_field_trained: true
 
    Until then results stay marked "suspected".
+
+   This switch trusts `late_blight`, `early_blight`, `virus` and `wilt`. To trust labels one by
+   one as each passes, list them; the others stay "suspected":
+
+       disease:
+         model_is_field_trained: true
+         trusted_labels: [late_blight, white_mold]

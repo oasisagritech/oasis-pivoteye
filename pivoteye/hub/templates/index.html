@@ -31,6 +31,12 @@
   .thumbs img { width:72px; height:54px; object-fit:cover; border-radius:6px; border:1px solid var(--line); }
   .big { font-size:1.3rem; font-weight:700; }
   .muted { color:var(--muted); }
+  .scout { margin-top:8px; }
+  .scout summary { cursor:pointer; color:#2e5d34; font-weight:600; padding:8px 0; }
+  .scout label { display:block; margin:8px 0; font-size:.9rem; }
+  .scout select, .scout input { display:block; width:100%; margin-top:4px; padding:9px; font-size:1rem; border:1px solid #9aa89a; border-radius:8px; background:#fff; color:var(--ink); }
+  .scout button { background:#2e5d34; color:#fff; border:0; border-radius:8px; padding:11px 22px; font-size:1rem; }
+  .scout .msg { margin-top:8px; font-weight:600; } .scout .msg.bad { color:var(--bad); }
   #health { padding:6px 14px; font-size:.85rem; max-width:1100px; margin:0 auto; }
   #health .warn { color:#fff; background:var(--bad); padding:6px 10px; border-radius:8px; font-weight:700; }
 </style>
@@ -57,6 +63,8 @@
     <section id="watercard"><h2>{{ t('water') }}</h2><div id="water" class="muted">{{ t('loading') }}</div></section>
     <section id="blightcard" style="margin-top:12px"><h2>{{ t('blight') }}</h2><div id="blight" class="muted">{{ t('loading') }}</div></section>
     <section id="hotcard" style="margin-top:12px"><h2>{{ t('hotspots') }}</h2><div id="hotspots" class="muted">{{ t('loading') }}</div></section>
+    <section id="scoutcard" style="margin-top:12px"><h2>{{ t('scout_random') }}</h2><p class="muted" style="margin:0 0 6px">{{ t('scout_random_why') }}</p><div id="random"></div><div id="missed"></div></section>
+    <section id="scorecard" style="margin-top:12px"><h2>{{ t('score') }}</h2><div id="score" class="muted">{{ t('loading') }}</div></section>
     <section id="trapcard" style="margin-top:12px"><h2>{{ t('traps') }}</h2><div id="traps" class="muted">{{ t('loading') }}</div></section>
   </div>
 </main>

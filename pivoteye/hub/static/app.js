@@ -6,7 +6,7 @@
                 ["disease_score", "layer_disease_score"], ["pest_score", "layer_pest_score"],
                 ["canopy", "layer_canopy"], ["water_need", "layer_water_need"]];
   var LOWER_IS_WORSE = { ndvi: true, canopy: true };
-  var state = { layer: "cwsi", passes: [], pass: null, hot: [] };
+  var state = { layer: "cwsi", passes: [], pass: null, hot: [], options: null };
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {   // safe in text and in double- or single-quoted attributes
@@ -78,6 +78,7 @@
     el.innerHTML = state.hot.map(function (h) {
       var s = '<div class="hot"><b>' + esc(h.metric_label) + "</b> — " + esc(h.kind_label) +
               ' <span class="tag">(' + esc(h.trend_label) + ")</span><div>" + esc(h.directions) + "</div>";
+      if (h.label_names && h.label_names.length) { s += "<div>" + esc(h.label_names.join(" · ")) + "</div>"; }
       if (h.suspected) { s += '<div class="susp">' + esc(h.suspected_label) + "</div>"; }
       if (h.photos.length) {
         s += '<div class="thumbs">' + h.photos.map(function (u, i) {
@@ -85,12 +86,85 @@
           return '<a href="' + esc(u) + '"><img loading="lazy" src="' + esc(th) + '" alt=""></a>';
         }).join("") + "</div>";
       }
+      var c = h.cells[0];
+      s += scoutForm(S.scout_check, { source: "flagged", metric: h.metric, pass_id: state.hotPass, ring: c.ring, sector: c.sector });
       return s + "</div>";
     }).join("");
   }
   function loadHot() {
-    return getJSON("/api/hotspots" + q()).then(function (j) { state.hot = j.hotspots; drawHot(); })
+    return getJSON("/api/hotspots" + q()).then(function (j) { state.hot = j.hotspots; state.hotPass = j.pass_id; drawHot(); })
       .catch(function () { $("hotspots").textContent = S.error; });
+  }
+  // ---- field record: what the walker found --------------------------------
+  function scoutForm(title, hidden, place) {
+    if (!state.options) { return ""; }
+    var opts = state.options.groups.map(function (g) {
+      return '<optgroup label="' + esc(g.label) + '">' + g.items.map(function (o) {
+        return '<option value="' + esc(o.id) + '" data-confirm="' + esc(o.confirm || "") + '">' + esc(o.label) + "</option>";
+      }).join("") + "</optgroup>";
+    }).join("");
+    var by = state.options.confirmed_by.map(function (o) {
+      return '<option value="' + esc(o.id) + '">' + esc(o.label) + "</option>";
+    }).join("");
+    var hid = Object.keys(hidden).filter(function (k) { return hidden[k] !== null && hidden[k] !== undefined; })
+      .map(function (k) { return '<input type="hidden" name="' + k + '" value="' + esc(hidden[k]) + '">'; }).join("");
+    var where = !place ? "" :
+      "<label>" + esc(S.scout_distance) + '<input name="radius_m" type="number" inputmode="numeric" min="0" max="' + (PE.length - 1) + '" required></label>' +
+      "<label>" + esc(S.scout_direction) + '<select name="bearing_deg">' +
+      ["N", "NE", "E", "SE", "S", "SW", "W", "NW"].map(function (d, i) {
+        return '<option value="' + i * 45 + '">' + esc(S["dir_" + d]) + "</option>";
+      }).join("") + "</select></label>";
+    return '<details class="scout"><summary>' + esc(title) + "</summary><form>" + hid + where +
+      "<label>" + esc(S.scout_found) + '<select name="found" required><option value="">' + esc(S.scout_choose) + "</option>" + opts +
+      '</select></label><div class="muted confirm"></div>' +
+      "<label>" + esc(S.scout_by) + '<select name="confirmed_by">' + by + "</select></label>" +
+      "<label>" + esc(S.scout_photo) + '<input name="photo" type="file" accept="image/*" capture="environment"></label>' +
+      "<label>" + esc(S.scout_note) + '<input name="note" maxlength="500"></label>' +
+      '<button type="submit">' + esc(S.scout_save) + '</button><div class="msg" role="status"></div></form></details>';
+  }
+  function onScoutChange(e) {
+    if (e.target.name !== "found") { return; }
+    var o = e.target.options[e.target.selectedIndex];
+    e.target.form.querySelector(".confirm").textContent = o.getAttribute("data-confirm") || "";
+  }
+  function onScoutSubmit(e) {
+    var f = e.target; if (!f.closest(".scout")) { return; }
+    e.preventDefault();
+    var msg = f.querySelector(".msg"), btn = f.querySelector("button"), data = new FormData(f);
+    if (data.get("photo") && !data.get("photo").size) { data.delete("photo"); }
+    btn.disabled = true; msg.className = "msg"; msg.textContent = S.loading;
+    fetch("/api/scout?lang=" + L, { method: "POST", body: data }).then(function (r) {
+      if (!r.ok) { throw new Error(r.status); } return r.json();
+    }).then(function (j) {
+      msg.textContent = S.scout_saved + (j.warning ? ". " + j.warning : "");
+      if (j.warning) { msg.className = "msg bad"; }
+      loadScore();
+    }).catch(function () { msg.className = "msg bad"; msg.textContent = S.scout_failed; })
+      .then(function () { btn.disabled = false; });
+  }
+  function loadPlan() {
+    getJSON("/api/scout/plan?lang=" + L).then(function (p) {
+      $("random").innerHTML = p.random.map(function (c) {
+        return '<div class="hot">' + esc(c.directions) +
+          scoutForm(S.scout_check, { source: "random", pass_id: p.pass_id, ring: c.ring, sector: c.sector }) + "</div>";
+      }).join("");
+      $("missed").innerHTML = scoutForm(S.scout_missed, { source: "missed" }, true);
+    }).catch(function () { $("random").textContent = S.error; });
+  }
+  function loadScore() {
+    getJSON("/api/scout/score?lang=" + L).then(function (s) {
+      var lines = Object.keys(s.flagged).map(function (m) {
+        var f = s.flagged[m];
+        return fmt(S.score_flagged, { metric: S["metric_" + m], real: f.real, checked: f.checked, right: f.right_kind });
+      });
+      if (s.random.checked) { lines.push(fmt(S.score_random, s.random)); }
+      if (s.missed.in_scanned_strip || s.missed.outside) {
+        lines.push(fmt(S.score_missed, { n: s.missed.in_scanned_strip, o: s.missed.outside }));
+      }
+      Object.keys(s.found).forEach(function (k) { lines.push(s.names[k] + ": " + fmt(S.score_lab, s.found[k])); });
+      $("score").innerHTML = lines.length ? lines.map(function (x) { return "<div>" + esc(x) + "</div>"; }).join("") +
+        '<p><a href="/api/scout.csv">' + esc(S.score_csv) + "</a></p>" : esc(S.score_none);
+    }).catch(function () { $("score").textContent = S.error; });
   }
   function loadWater() {
     getJSON("/api/water/today?lang=" + L).then(function (w) {
@@ -172,8 +246,11 @@
         state.pass = ps[+sl.value].pass_id; $("passlabel").textContent = S.pass + " " + state.pass; refreshPass();
       });
     }).catch(function () {}).then(refreshPass);
-    loadWater(); loadBlight(); loadTraps(); loadHealth();
+    loadWater(); loadBlight(); loadTraps(); loadHealth(); loadScore();
+    document.addEventListener("change", onScoutChange);
+    document.addEventListener("submit", onScoutSubmit);
   }
-  init();
+  getJSON("/api/scout/options?lang=" + L).then(function (o) { state.options = o; })
+    .catch(function () {}).then(function () { init(); loadPlan(); });
   setInterval(function () { loadWater(); loadBlight(); loadTraps(); loadHealth(); }, 300000);
 })();

@@ -21,8 +21,10 @@ from pivoteye.config import FarmConfig
 from pivoteye.geo import angle_delta, cell_of, polar_to_latlon, sectors_in_ring
 from pivoteye.hub import db
 from pivoteye.hub.blight import blight_risk, day_weather_from_daily
+from pivoteye.hub.diseases import SIGNS
 from pivoteye.hub.growth import growth_stage
 from pivoteye.hub.hotspots import find_hotspots
+from pivoteye.hub.scout import register_scout
 from pivoteye.hub.stages import Stage
 from pivoteye.hub.i18n import STRINGS, norm_lang, t
 from pivoteye.hub.water import et0_fao56, irrigation_advice, kc_potato
@@ -278,11 +280,19 @@ def register_dashboard(app: FastAPI, cfg: FarmConfig, db_path: Path, data_dir: P
                 "suspected": suspected,
                 "suspected_label": t("suspected", lang) if suspected else None,
                 "labels": labels,
+                "label_names": [SIGNS[x][lang] if x in SIGNS else x for x in labels],
                 "photos": [f"/photos/{p}" for p, _ in ranked[:3]],
                 "thumbs": [f"/photos/{p}?thumb=1" for p, _ in ranked[:3]],
                 "cells": [_cell_geometry(cfg, r, s) for r, s in h.cells],
             })
         return {"pass_id": pid, "hotspots": out}
+
+    def flagged_cells() -> tuple[int | None, set[tuple[int, int]]]:
+        r = hotspots()
+        return r["pass_id"], {(c["ring"], c["sector"]) for h in r["hotspots"] for c in h["cells"]}
+
+    register_scout(app, cfg, db_path, data_dir,
+                   lambda cells, lang: _directions(cfg, cells, lang)[0], flagged_cells)
 
     # ---- photos ---------------------------------------------------------------
     @app.get("/photos/{photo_id}")

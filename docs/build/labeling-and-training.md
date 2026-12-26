@@ -20,7 +20,7 @@ advice and blight risk don't depend on it.
    about, and 100 random ones, with the model's current boxes pre-drawn.
 3. **Label in CVAT** (runs locally on a PC; no cloud needed). Create a task
    with these labels:
-   `late_blight, early_blight, virus, wilt, flower, healthy`.
+   `late_blight, early_blight, gray_mold, white_mold, powdery_mildew, blackleg, virus, wilt, flower, healthy`.
    Zip the exported folder and import it as **YOLO 1.1**. Fix the boxes:
    delete wrong ones, draw missing ones, and use what you saw on the walk to
    decide. Export the finished task as **YOLO 1.1** again.

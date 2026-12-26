@@ -7,6 +7,8 @@ from typing import Literal
 
 import yaml
 
+from pivoteye.hub.diseases import SIGNS
+
 UnitKind = Literal["smart", "cheap", "trap"]
 _KINDS = ("smart", "cheap", "trap")
 
@@ -31,6 +33,7 @@ class FarmConfig:
     tower_radii_m: list[float] = field(default_factory=list)
     elevation_m: float = 0.0
     disease_model_is_field_trained: bool = False
+    disease_trusted_labels: frozenset[str] | None = None   # None: the first four labels
     trap_interval_h: float = 6.0
     rotation_hours_at_100pct: float = 20.0
     thermal_window_transmission: float = 1.0   # 1.0 = no film in front of the Lepton
@@ -61,6 +64,13 @@ def load_config(path: str) -> FarmConfig:
     offset = float(raw.get("thermal_offset_c", 0.0))
     if not -5.0 <= offset <= 5.0:
         raise ValueError(f"thermal_offset_c must be between -5 and 5 degC, got {offset}")
+    disease = raw.get("disease") or {}
+    trusted = disease.get("trusted_labels")
+    if trusted is not None:
+        unknown = sorted(set(map(str, trusted)) - set(SIGNS))
+        if unknown:
+            raise ValueError(f"unknown disease trusted_labels: {', '.join(unknown)}")
+        trusted = frozenset(map(str, trusted))
     planting = raw["planting_date"]
     if not isinstance(planting, date):
         planting = date.fromisoformat(str(planting))
@@ -75,8 +85,8 @@ def load_config(path: str) -> FarmConfig:
         planting_date=planting,
         tower_radii_m=[float(r) for r in raw.get("tower_radii_m", [])],
         elevation_m=float(raw.get("elevation_m", 0.0)),
-        disease_model_is_field_trained=bool(
-            (raw.get("disease") or {}).get("model_is_field_trained", False)),
+        disease_model_is_field_trained=bool(disease.get("model_is_field_trained", False)),
+        disease_trusted_labels=trusted,
         trap_interval_h=float(raw.get("trap_interval_h", 6.0)),
         rotation_hours_at_100pct=float(raw.get("rotation_hours_at_100pct", 20.0)),
         thermal_window_transmission=tau,
