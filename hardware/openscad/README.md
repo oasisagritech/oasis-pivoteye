@@ -22,6 +22,12 @@ Source: `pod.scad` (OpenSCAD 2021.01 or later). Board and sensor sizes are nomin
 
 **Revision 3 (2026-12-18):** softened outer edges (0.6 mm chamfers, rounded rims), chamfered drip lips, and the four lid bosses now sit only in the top 16 mm of each corner, blended into both walls and carried on a cone that prints without support (a 14 mm deep bore for the M4 heat-set insert; it used to run the full height). The pipe clamp is now a saddle that follows the tube with two round bolt bosses (28% lighter); the lid lugs are rounded and the hood slots have matching rounded corners with the same 1 mm clearance. Every window, lip, pilot hole, gland and vent hole, screw pattern, bore and outside size is unchanged. The bodies, lid, hood and film ring are thin sealing or shading walls, so they lose little plastic. Volumes are solid volumes; actual filament depends on infill. Checks: `parts_check.json` with the Oasis parts checker (`tools/parts_check/parts_check.py` in the oasisagritech-site repo) (holes at full diameter, key points, bed contact, overhangs, one piece, saving).
 
+## Printing
+
+- Stage 1, bench and demo: PLA+, indoors only. It softens at about 55–60 °C: never outdoors or in a barn, and never left in a parked vehicle or closed trunk in a warm climate.
+- Stage 2, field trial, once the geometry is settled: ASA for sun and barns, or PETG for shade. Set `material_profile` to `ASA_FIELD` or `PETG_FIELD` and export again; the STL files are `PLA_BENCH`.
+- Guide: https://oasisagritech.org/designs/print-guide/
+
 3D view: https://oasisagritech.org/designs/pivoteye/
 
 Licence: CERN-OHL-P-2.0 (hardware).
