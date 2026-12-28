@@ -89,11 +89,17 @@ Haddad H. (2026). PivotEye v0.1.0 [Software]. Oasis Agritech. https://doi.org/10
 
 This DOI always resolves to the latest archived version.
 
+## Use of AI
+
+Much of this repository (code, designs and documentation) was produced with generative AI tools, including Anthropic's Claude, OpenAI Codex and Google Gemini, under the direction of the author. Check anything here before you rely on it. See [AI-USE.md](.github/AI-USE.md) and [how generative AI was used](https://oasisagritech.org/pricing/#ai).
+
 ## License
 
 - Software: MIT, see [LICENSE](LICENSE).
 - Hardware design (the build guides in [docs/build/](docs/build/)): CERN Open Hardware Licence Version 2, Permissive (CERN-OHL-P-2.0), see [LICENSE-HARDWARE.txt](LICENSE-HARDWARE.txt).
 - Documentation (this README and the other written guides, protocols and data sheets): Creative Commons Attribution 4.0 (CC BY 4.0), see [LICENSE-DOCS.txt](LICENSE-DOCS.txt).
+
+The [`LICENSES/`](LICENSES/) folder and [`REUSE.toml`](REUSE.toml) record which licence covers each file, in the machine-readable [REUSE](https://reuse.software/) format. Security problems: see [SECURITY.md](.github/SECURITY.md). Contributions: see [CONTRIBUTING.md](.github/CONTRIBUTING.md).
 
 ## 3D-printable parts
 
