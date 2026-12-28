@@ -62,7 +62,7 @@ window; its transmission is measured on the bench and corrects the thermal frame
 
 - GitHub: `oasisagritech/oasis-pivoteye` (this repo). Commits use the email
   `227237375+oasisagritech@users.noreply.github.com`; never commit the personal email.
-- Website source: `C:\Users\hadda\code\oasisagritech-site` (Cloudflare Worker
+- Website source: `oasisagritech-site` (Cloudflare Worker
   `oasis-agritech-project-catalog`, `npm run deploy`, ask first). The product page is
   `public/products/pivoteye/`. Its `kit/software/` is a **copy** of this repo: re-copy it when
   the code changes. `pivoteye-core.js` is a JS port of `geo.py`, `indices.cwsi`, `hotspots.py`
