@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 Hicham Haddad (Oasis Agritech)
+# SPDX-License-Identifier: CC-BY-4.0
+#
+# Open Know-How (OKH) manifest, format v2.4 from the Internet of Production Alliance
+# (https://github.com/iop-alliance/OpenKnowHow). It lists, in machine-readable form, where the
+# documentation that DIN SPEC 3105-1 and the OSHWA definition ask for lives in this repository,
+# so that open hardware search engines and reviewers can find it.
+
+okhv = "2.4"
+name = "PivotEye"
+repo = "https://github.com/oasisagritech/oasis-pivoteye"
+version = "0.1.0"
+release = "https://doi.org/10.5281/zenodo.24847305"
+license = "MIT AND CERN-OHL-P-2.0 AND CC-BY-4.0"
+licensor = "Hicham Haddad (Oasis Agritech) <info@oasisagritech.org>"
+organization = "Oasis Agritech"
+function = "Solar camera pods ride a centre-pivot irrigator. In daylight they photograph every ring for disease and pest damage and measure water stress on three instrumented rings; the pivot turns on at night, so the whole field fills in over several turns. The hub flags hot spots and possible sprinkler faults, and suggests where to walk and how much to irrigate. A scouting and irrigation decision-support prototype; no cloud. Research design at technology readiness level 2: not yet field-tested."
+documentation-language = "en"
+technology-readiness-level = "OTRL-2"
+documentation-readiness-level = "ODRL-2"
+publication = "https://doi.org/10.5281/zenodo.24847305"
+readme = "README.md"
+contribution-guide = ".github/CONTRIBUTING.md"
+manufacturing-instructions = "docs/build/install.md"
+user-manual = "docs/build/field-test.md"
+source = ["hardware/openscad/pod.scad"]
+
+[[image]]
+location = "hardware/openscad/preview.png"
+depicts = "Preview of the PivotEye design"
+
+[[part]]
+name = "cheap"
+tsdc = "3DP"
+source = "hardware/openscad/pod.scad"
+export = ["hardware/openscad/stl/cheap.stl"]
+[part.outer-dimensions]
+width = 96.0
+depth = 76.0
+height = 54.0
+
+[[part]]
+name = "clamp"
+tsdc = "3DP"
+source = "hardware/openscad/pod.scad"
+export = ["hardware/openscad/stl/clamp.stl"]
+[part.outer-dimensions]
+width = 50.0
+depth = 30.0
+height = 25.0
+
+[[part]]
+name = "film ring"
+tsdc = "3DP"
+source = "hardware/openscad/pod.scad"
+export = ["hardware/openscad/stl/film_ring.stl"]
+[part.outer-dimensions]
+width = 34.0
+depth = 34.0
+height = 3.0
+
+[[part]]
+name = "hood"
+tsdc = "3DP"
+source = "hardware/openscad/pod.scad"
+export = ["hardware/openscad/stl/hood.stl"]
+[part.outer-dimensions]
+width = 196.0
+depth = 156.0
+height = 20.4
+
+[[part]]
+name = "lid"
+tsdc = "3DP"
+source = "hardware/openscad/pod.scad"
+export = ["hardware/openscad/stl/lid.stl"]
+[part.outer-dimensions]
+width = 156.0
+depth = 116.0
+height = 11.0
+
+[[part]]
+name = "smart"
+tsdc = "3DP"
+source = "hardware/openscad/pod.scad"
+export = ["hardware/openscad/stl/smart.stl"]
+[part.outer-dimensions]
+width = 156.0
+depth = 116.0
+height = 79.0
+
+[[software]]
+release = "https://doi.org/10.5281/zenodo.24847305"
+installation-guide = "README.md"
