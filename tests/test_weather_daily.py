@@ -40,7 +40,7 @@ def test_aggregation_and_local_day_boundary(con):
     assert (w.tmax_c, w.tmin_c) == (30.0, 12.0)
     assert (w.rh_max, w.rh_min) == (95, 40)
     assert w.u2_ms == pytest.approx(2.0)
-    assert w.rs_mj == pytest.approx(200.0 * 0.0864)
+    assert w.rs_mj is None          # 3 readings do not cover a day: no sunlight total
 
 
 def test_hours_rh90_time_weighted_with_gap_cap(con):
@@ -60,3 +60,28 @@ def test_missing_values_are_none(con):
     w = daily_weather(con, date(2026, 7, 10))
     assert w.tmax_c is None and w.rs_mj is None and w.u2_ms is None
     assert w.hours_rh90 == 0.0
+
+
+def hourly(con, solar, hours=range(24), **kw):
+    for h in hours:                     # local hour h at UTC+2
+        put(con, utc(0, d=10) + timedelta(hours=h - 2), solar=solar, **kw)
+
+
+def test_full_day_sunlight_is_integrated_over_time(con):
+    hourly(con, 100.0)
+    for m in range(1, 30):              # a burst of extra noon readings must not raise the total
+        put(con, utc(10, m), solar=100.0)
+    assert daily_weather(con, date(2026, 7, 10)).rs_mj == pytest.approx(8.64)
+
+
+@pytest.mark.parametrize("hours", [[12], range(9, 16), [h for h in range(24) if h not in (10, 11)]])
+def test_partial_day_or_long_gap_gives_no_sunlight(con, hours):
+    hourly(con, 800.0, hours)
+    assert daily_weather(con, date(2026, 7, 10)).rs_mj is None
+
+
+def test_impossible_sunlight_readings_are_ignored(con):
+    hourly(con, 100.0)
+    put(con, utc(10, 30), solar=9000.0)
+    put(con, utc(11, 30), solar=-50.0)
+    assert daily_weather(con, date(2026, 7, 10)).rs_mj == pytest.approx(8.64)

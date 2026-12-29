@@ -8,6 +8,9 @@ from datetime import date, datetime, timedelta, UTC
 from pivoteye.hub.db import iso, parse_ts
 
 _MAX_GAP_H = 0.5
+# Sunlight is a daily total, so it needs readings across the whole day.
+_MAX_SOLAR_GAP_H = 2.0
+_MAX_SOLAR_WM2 = 1500.0             # above this a sensor reading is a fault, not sunlight
 
 
 @dataclass
@@ -26,6 +29,26 @@ def _vals(rows, key):
     return [r[key] for r in rows if r[key] is not None]
 
 
+def _solar_total_mj(rows, start: datetime, end: datetime) -> float | None:
+    """Sunlight for the day in MJ/m2, or None when the readings leave a long gap.
+
+    Averaging whatever happens to exist turns one noon reading into a full day of
+    noon sun, and the irrigation advice built on it is far too high.
+    """
+    pts = [(parse_ts(r["ts"]), r["solar_wm2"]) for r in rows
+           if r["solar_wm2"] is not None and 0 <= r["solar_wm2"] <= _MAX_SOLAR_WM2]
+    if not pts:
+        return None
+    pts = [(start, pts[0][1]), *pts, (end, pts[-1][1])]
+    total = 0.0
+    for (t0, a), (t1, b) in zip(pts, pts[1:]):
+        seconds = (t1 - t0).total_seconds()
+        if seconds > _MAX_SOLAR_GAP_H * 3600:
+            return None
+        total += (a + b) / 2 * seconds
+    return total / 1e6
+
+
 def daily_weather(con: sqlite3.Connection, day: date,
                   utc_offset_h: float = 2.0) -> DailyWeather | None:
     """Summary of the local day [00:00, 24:00) at a fixed UTC offset; None if no rows."""
@@ -36,7 +59,7 @@ def daily_weather(con: sqlite3.Connection, day: date,
     if not rows:
         return None
     temps, rhs = _vals(rows, "temp_c"), _vals(rows, "rh")
-    winds, sols = _vals(rows, "wind_ms"), _vals(rows, "solar_wm2")
+    winds = _vals(rows, "wind_ms")
 
     wet_h = 0.0
     for cur, nxt in zip(rows, rows[1:]):
@@ -51,6 +74,6 @@ def daily_weather(con: sqlite3.Connection, day: date,
         rh_max=max(rhs) if rhs else None,
         rh_min=min(rhs) if rhs else None,
         u2_ms=sum(winds) / len(winds) if winds else None,
-        rs_mj=sum(sols) / len(sols) * 0.0864 if sols else None,
+        rs_mj=_solar_total_mj(rows, start, end),
         hours_rh90=wet_h,
     )
