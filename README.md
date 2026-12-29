@@ -1,5 +1,7 @@
 # PivotEye · pivot-mounted crop scanner
 
+**Prototype (TRL 2)** · software complete. This is the stage shown on [oasisagritech.org](https://oasisagritech.org/products/pivoteye/).
+
 **Oasis Agritech** · live page and field lab: <https://oasisagritech.org/products/pivoteye/>
 
 PivotEye turns a centre-pivot irrigator into a field scanner. Small solar camera pods ride
@@ -85,7 +87,7 @@ crop coefficients and disease model are calibrated in the first season.
 
 ## Cite
 
-Haddad H. (2026). PivotEye v0.1.0 [Software]. Oasis Agritech. https://doi.org/10.5281/zenodo.24847305
+Haddad H. (2026). PivotEye v0.2.0 [Software]. Oasis Agritech. https://doi.org/10.5281/zenodo.24847305
 
 This DOI always resolves to the latest archived version.
 
